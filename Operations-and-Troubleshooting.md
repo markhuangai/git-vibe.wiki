@@ -1,0 +1,134 @@
+# Operations And Troubleshooting
+
+This page covers running, monitoring, and diagnosing the GitVibe app server and
+workflows.
+
+## Runtime Paths
+
+```mermaid
+flowchart TD
+  A[Start server] --> B{GITHUB_REPOSITORY set?}
+  B -->|yes| C[Startup label bootstrap]
+  C --> D[Discussion preflight]
+  B -->|no| E[Skip startup preflight]
+  D --> F[Listen on PORT]
+  E --> F
+  F --> G[GET /health]
+  F --> H[POST /webhooks]
+```
+
+The app logs startup preflight failures but continues listening so repository
+specific setup can be checked when webhooks arrive.
+
+## Health Check
+
+```bash
+curl -fsS http://localhost:3000/health
+```
+
+Expected response:
+
+```json
+{"ok":true}
+```
+
+## Docker Compose
+
+```bash
+GITHUB_WEBHOOK_SECRET=... \
+GITVIBE_GITHUB_TOKEN=... \
+docker compose up -d
+```
+
+Compose reads:
+
+- `GITVIBE_IMAGE`, default `ghcr.io/markhuangai/git-vibe:latest`
+- `GITHUB_API_URL`, default `https://api.github.com`
+- `GITHUB_REPOSITORY`, optional
+- `GITHUB_WEBHOOK_SECRET`, required
+- `GITVIBE_GITHUB_TOKEN`, required
+- `GITVIBE_DISCUSSION_CATEGORY`, default `Ideas`
+
+Runtime env details live in
+[Runtime Environment](Setup-Requirements#runtime-environment).
+
+## Deployment Workflow
+
+The app deploy workflow builds and pushes:
+
+```text
+ghcr.io/markhuangai/git-vibe:<commit-sha>
+ghcr.io/markhuangai/git-vibe:latest
+```
+
+Then it runs Docker Compose on the `app` runner. If
+`/opt/git-vibe/docker-compose.override.yml` exists on the host, the deploy
+workflow includes it for host-specific reverse proxy, network, or label
+settings.
+
+## Operational Checks
+
+```mermaid
+flowchart TD
+  A[Webhook not working] --> B[Check /health]
+  B --> C[Check GitHub webhook delivery status]
+  C --> D[Check signature secret matches]
+  D --> E[Check app logs]
+  E --> F[Check PAT permissions]
+  F --> G[Check workflow run and result artifact]
+```
+
+## Common Symptoms
+
+| Symptom | Likely cause | Check |
+| --- | --- | --- |
+| `GITHUB_WEBHOOK_SECRET is required` | Runtime env missing | [Runtime Environment](Setup-Requirements#runtime-environment) |
+| `invalid GitHub signature` | Webhook secret mismatch | GitHub webhook secret and app env |
+| Command returns 403 | Actor is not `write`, `maintain`, or `admin` | [Trusted Actor Model](Security-and-Permissions#trusted-actor-model) |
+| Protected label removed | Untrusted actor or invalid internal label | [Protected Label Policy](Security-and-Permissions#protected-label-policy) |
+| Approval label removed from issue | Issue lacks `gvi:investigated` | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels) |
+| Workflow dispatch fails | PAT lacks Actions or workflow access | [Fine-Grained PAT Permissions](Security-and-Permissions#fine-grained-pat-permissions) |
+| Feature issue conversion fails | Discussions disabled, category missing, or token lacks Discussions access | [Repository Prerequisites](Setup-Requirements#repository-prerequisites) |
+| AI profile error | Missing stage profile or bundle key | [Config Failure Modes](Configuration#config-failure-modes) |
+| CLI adapter install fails | Runner lacks curl, pnpm/Corepack, npm path, or network | [Host Prerequisites](Setup-Requirements#host-prerequisites) |
+| PR feedback blocks immediately | PR head branch is from another repository | [Security Boundaries](Security-and-Permissions#security-boundaries) |
+
+## Workflow Debugging
+
+Each runner stage writes context and result JSON under the Actions runner temp
+directory and uploads result artifacts in reusable workflows.
+
+Examples:
+
+```text
+git-vibe-investigate-context.json
+git-vibe-investigate-result.json
+git-vibe-review-matrix-result.json
+```
+
+Use these artifacts to compare what the model saw with what the schema-validated
+result said. Durable GitHub comments are rendered from the validated result.
+
+## AI Provider Debugging
+
+```mermaid
+flowchart LR
+  A[AI failure] --> B{Adapter}
+  B -->|ai-sdk-agentool| C[Check bundle api_key/base_url/model]
+  B -->|cli-codex| D[Check CODEX_AUTH_JSON or CODEX_HOME]
+  B -->|cli-claude-code| E[Check profile env mappings]
+  C --> F[Run AI smoke workflow]
+  D --> F
+  E --> F
+```
+
+The AI smoke workflow is documented in
+[AI Smoke Tests](Development-and-Testing#ai-smoke-tests).
+
+## Recovery Rules
+
+- Retry investigation after adding missing maintainer answers.
+- Retry validation after clarifying acceptance criteria.
+- Retry PR feedback with `/git-vibe address-feedback` after new review context.
+- Do not manually add `gvi:` labels to force state. Use public trigger labels
+  and comments so GitVibe can preserve traceability.

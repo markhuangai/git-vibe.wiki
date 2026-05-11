@@ -1,0 +1,143 @@
+# AI And Stage Contracts
+
+GitVibe treats AI as stage-specific workers behind stable contracts. The app and
+runner own permissions, state transitions, validation, and deterministic writes.
+
+## Context Assembly
+
+```mermaid
+flowchart TD
+  A[Issue, Discussion, or PR body] --> C[Conversation timeline]
+  B[Comments, replies, reviews, review comments] --> C
+  C --> D[Sort by creation time]
+  D --> E[Attach parent and source references]
+  E --> F[Add author association and repository permission metadata]
+  F --> G[Render stage prompt]
+  G --> H[Run selected AI adapter]
+  H --> I[Validate JSON Schema output]
+  I --> J[Deterministic GitHub writes]
+```
+
+Context includes the target artifact, timeline items, source comment metadata,
+handoffs from earlier stages, repository context, and prompt additions when
+configured.
+
+## Stage Reference
+
+| Stage | Target | Prompt dir | Schema | Default tools | Next states |
+| --- | --- | --- | --- | --- | --- |
+| `investigate` | Issue or PR feedback mode | `investigate` | `investigate.v1` | `read`, `grep`, `glob`, `diff`, `web-fetch`, `web-search` | `ready-for-implementation`, `needs-info`, `blocked`, PR feedback states |
+| `summarize` | Discussion | `summarize` | `summarize.v1` | `read`, `grep`, `glob`, `web-fetch`, `web-search` | `ready-for-materialization`, `needs-info`, `blocked` |
+| `validate` | Issue or Discussion | `validate` | `validate.v1` | `read`, `grep`, `glob`, `web-fetch`, `web-search` | `ready-for-implementation`, `needs-info`, `blocked` |
+| `materialize` | Discussion | `materialize` | `materialize.v1` | `read`, `grep`, `glob` | `implementation-issue-ready`, `blocked` |
+| `implement` | Issue | `implement` | `implement.v1` | `read`, `grep`, `glob`, `edit`, `write`, `multi-edit`, `bash`, `diff` | `changes-ready-for-commit`, `blocked` |
+| `review-matrix` | Issue or PR | `review-matrix` | `review-matrix.v1` | `read`, `grep`, `glob`, `diff` | `review-passed`, `changes-required`, `blocked` |
+| `create-pr` | Issue | `create-pr` | `create-pr.v1` | `read`, `grep`, `glob`, `diff` | `pr-draft-ready`, `blocked` |
+| `address-pr-feedback` | Pull request | `address-pr-feedback` | `address-pr-feedback.v1` | `read`, `grep`, `glob`, `edit`, `write`, `multi-edit`, `bash`, `diff` | `feedback-addressed`, `blocked` |
+
+Stage routing is configured in [Stage Routing](Configuration#stage-routing).
+
+## Stage Execution
+
+```mermaid
+sequenceDiagram
+  participant Runner
+  participant GitHub
+  participant AI
+  participant Validator
+
+  Runner->>GitHub: Load issue, discussion, or PR context
+  Runner->>GitHub: Publish transient running comment
+  Runner->>Runner: Prepare branch when stage writes code
+  Runner->>AI: Send rendered system and user prompt
+  AI->>Validator: Call output_validator or return structured output
+  Validator->>Runner: Schema-valid JSON
+  Runner->>GitHub: Apply deterministic writes
+  Runner->>GitHub: Publish result comment and labels
+```
+
+AI output is never treated as direct authority. GitVibe validates the output
+first, then deterministic code decides what to write.
+
+## AI Adapters
+
+| Adapter | Execution | Auth source |
+| --- | --- | --- |
+| `ai-sdk-agentool` | Vercel AI SDK with `agentool` tools and output validator | `GITVIBE_AI_ENV_JSON` bundle values mapped by profile |
+| `cli-codex` | Fixed `codex exec` command with schema output and final message file | `auth_json.from_bundle` or pre-seeded Codex auth |
+| `cli-claude-code` | Fixed `claude -p` command with stream JSON output and strict schema | Profile `env` mapping from bundle or literals |
+
+Adapter profile examples live in [AI Profiles](Configuration#ai-profiles).
+
+## Tool Policy
+
+```mermaid
+flowchart LR
+  ReadOnly[Read-only stages] --> ReadTools[read, grep, glob, diff, web tools]
+  WriteStages[Implementation stages] --> WriteTools[edit, write, multi-edit, bash]
+  Review[Review stages] --> ReviewTools[read, grep, glob, diff]
+```
+
+Stage configs may restrict tools to a subset of the allowed default tools. They
+cannot add tools outside the stage definition.
+
+## Structured Output
+
+All stage schemas require:
+
+```json
+{
+  "stage": "investigate",
+  "status": "completed",
+  "summary": "...",
+  "comment_body": "...",
+  "next_state": "ready-for-implementation",
+  "references": []
+}
+```
+
+The exact required fields differ by stage. Schema files live in:
+
+```text
+schemas/stages/
+```
+
+The runner writes result JSON files to the Actions runner temp directory, for
+example:
+
+```text
+git-vibe-investigate-result.json
+git-vibe-review-matrix-result.json
+```
+
+## Validation Repair
+
+Implementation has an inner repair loop:
+
+```mermaid
+flowchart TD
+  A[AI returns implement result] --> B[Run tests.commands]
+  B --> C{Command passed?}
+  C -->|yes| D[Commit changes]
+  C -->|no| E[Build repair prompt with failed command, output excerpts, git status, diff stat]
+  E --> F[Run repair attempt]
+  F --> B
+  C -->|attempts exhausted| G[Block stage]
+```
+
+Configure validation commands in
+[Tests Commands](Configuration#tests-commands).
+
+## Context Compaction And Budgets
+
+For AI SDK profiles, GitVibe estimates context as roughly one token per four
+characters. It compacts messages when they reach 90 percent of the configured
+context window.
+
+| Config | Default |
+| --- | --- |
+| `ai.budgets.max_context_window_tokens` | `200000` |
+| `ai.profiles.<name>.context_window_tokens` | Falls back to budget value |
+
+Workflow timeouts and turn budgets are passed through workflow inputs and are
+summarized in [Workflow Reference](Workflows-and-Lifecycle#workflow-reference).
