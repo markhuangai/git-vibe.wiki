@@ -24,18 +24,21 @@ configured.
 
 ## Stage Reference
 
-| Stage | Target | Prompt dir | Schema | Default tools | Next states |
-| --- | --- | --- | --- | --- | --- |
-| `investigate` | Issue or PR feedback mode | `investigate` | `investigate.v1` | `read`, `grep`, `glob`, `diff`, `web-fetch`, `web-search` | `ready-for-implementation`, `needs-info`, `blocked`, PR feedback states |
-| `summarize` | Discussion | `summarize` | `summarize.v1` | `read`, `grep`, `glob`, `web-fetch`, `web-search` | `ready-for-materialization`, `needs-info`, `blocked` |
-| `validate` | Issue or Discussion | `validate` | `validate.v1` | `read`, `grep`, `glob`, `web-fetch`, `web-search` | `ready-for-implementation`, `needs-info`, `blocked` |
-| `materialize` | Discussion | `materialize` | `materialize.v1` | `read`, `grep`, `glob` | `implementation-issue-ready`, `blocked` |
-| `implement` | Issue | `implement` | `implement.v1` | `read`, `grep`, `glob`, `edit`, `write`, `multi-edit`, `bash`, `diff` | `changes-ready-for-commit`, `blocked` |
-| `review-matrix` | Issue or PR | `review-matrix` | `review-matrix.v1` | `read`, `grep`, `glob`, `diff` | `review-passed`, `changes-required`, `blocked` |
-| `create-pr` | Issue | `create-pr` | `create-pr.v1` | `read`, `grep`, `glob`, `diff` | `pr-draft-ready`, `blocked` |
-| `address-pr-feedback` | Pull request | `address-pr-feedback` | `address-pr-feedback.v1` | `read`, `grep`, `glob`, `edit`, `write`, `multi-edit`, `bash`, `diff` | `feedback-addressed`, `blocked` |
+| Stage                 | Target                    | Prompt dir            | Schema                   | Default tools                                                         | Next states                                                                                                              |
+| --------------------- | ------------------------- | --------------------- | ------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `investigate`         | Issue or PR feedback mode | `investigate`         | `investigate.v1`         | `read`, `grep`, `glob`, `diff`, `web-fetch`, `web-search`             | `ready-for-implementation`, `needs-info`, `blocked`, PR feedback states                                                  |
+| `validate`            | Issue or Discussion       | `validate`            | `validate.v1`            | `read`, `grep`, `glob`, `web-fetch`, `web-search`                     | Issue: `ready-for-implementation`, `needs-info`, `blocked`; Discussion: ready for decomposition, `needs-info`, `blocked` |
+| `decompose`           | Discussion                | `decompose`           | `decompose.v1`           | `read`, `grep`, `glob`                                                | `ready-for-materialization`, `needs-info`, `blocked`                                                                     |
+| `materialize`         | Discussion                | `materialize`         | `materialize.v1`         | `read`, `grep`, `glob`                                                | `implementation-issue-ready`, `blocked`                                                                                  |
+| `implement`           | Issue                     | `implement`           | `implement.v1`           | `read`, `grep`, `glob`, `edit`, `write`, `multi-edit`, `bash`, `diff` | `changes-ready-for-commit`, `blocked`                                                                                    |
+| `review-matrix`       | Issue or PR               | `review-matrix`       | `review-matrix.v1`       | `read`, `grep`, `glob`, `diff`                                        | `review-passed`, `changes-required`, `blocked`                                                                           |
+| `create-pr`           | Issue                     | `create-pr`           | `create-pr.v1`           | `read`, `grep`, `glob`, `diff`                                        | `pr-draft-ready`, `blocked`                                                                                              |
+| `address-pr-feedback` | Pull request              | `address-pr-feedback` | `address-pr-feedback.v1` | `read`, `grep`, `glob`, `edit`, `write`, `multi-edit`, `bash`, `diff` | `feedback-addressed`, `blocked`                                                                                          |
 
 Stage routing is configured in [Stage Routing](Configuration#stage-routing).
+Read-only stages `investigate`, `validate`, `decompose`, and `review-matrix`
+may run as role-group matrix jobs before a finalizer synthesizes one schema
+result.
 
 ## Stage Execution
 
@@ -61,11 +64,11 @@ first, then deterministic code decides what to write.
 
 ## AI Adapters
 
-| Adapter | Execution | Auth source |
-| --- | --- | --- |
-| `ai-sdk-agentool` | Vercel AI SDK with `agentool` tools and output validator | `GITVIBE_AI_ENV_JSON` bundle values mapped by profile |
-| `cli-codex` | Fixed `codex exec` command with schema output and final message file | `auth_json.from_bundle` or pre-seeded Codex auth |
-| `cli-claude-code` | Fixed `claude -p` command with stream JSON output and strict schema | Profile `env` mapping from bundle or literals |
+| Adapter           | Execution                                                            | Auth source                                           |
+| ----------------- | -------------------------------------------------------------------- | ----------------------------------------------------- |
+| `ai-sdk-agentool` | Vercel AI SDK with `agentool` tools and output validator             | `GITVIBE_AI_ENV_JSON` bundle values mapped by profile |
+| `cli-codex`       | Fixed `codex exec` command with schema output and final message file | `auth_json.from_bundle` or pre-seeded Codex auth      |
+| `cli-claude-code` | Fixed `claude -p` command with stream JSON output and strict schema  | Profile `env` mapping from bundle or literals         |
 
 Adapter profile examples live in [AI Profiles](Configuration#ai-profiles).
 
@@ -134,9 +137,9 @@ For AI SDK profiles, GitVibe estimates context as roughly one token per four
 characters. It compacts messages when they reach 90 percent of the configured
 context window.
 
-| Config | Default |
-| --- | --- |
-| `ai.budgets.max_context_window_tokens` | `200000` |
+| Config                                     | Default                    |
+| ------------------------------------------ | -------------------------- |
+| `ai.budgets.max_context_window_tokens`     | `200000`                   |
 | `ai.profiles.<name>.context_window_tokens` | Falls back to budget value |
 
 Workflow timeouts and turn budgets are passed through workflow inputs and are

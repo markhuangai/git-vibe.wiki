@@ -15,6 +15,7 @@ This page is for contributors working on `../git-vibe`. User setup lives in
   schemas/stages/
   .github/workflows/
   examples/consumer/
+  packages/git-vibe-setup/
   tests/
   docs/
 ```
@@ -93,10 +94,10 @@ output. Composite actions build runner bundles before stage execution.
 
 Use the `AI smoke test` workflow after runner/provider setup.
 
-| Smoke path | Input | Purpose |
-| --- | --- | --- |
-| Local proxy | `run-local-proxy` | Verifies AI SDK plus `agentool` provider config |
-| Codex CLI | `run-codex` | Verifies Codex CLI install/auth and schema output |
+| Smoke path  | Input             | Purpose                                             |
+| ----------- | ----------------- | --------------------------------------------------- |
+| Local proxy | `run-local-proxy` | Verifies AI SDK plus `agentool` provider config     |
+| Codex CLI   | `run-codex`       | Verifies Codex CLI install/auth and schema output   |
 | Claude Code | `run-claude-code` | Verifies Claude Code install/auth and schema output |
 
 All smoke paths read `GITVIBE_AI_ENV_JSON`. Bundle details are in
@@ -104,15 +105,16 @@ All smoke paths read `GITVIBE_AI_ENV_JSON`. Bundle details are in
 
 ## Source Change Boundaries
 
-| Change area | Expected runtime impact |
-| --- | --- |
-| `src/app` | App server image behavior |
-| `src/shared` | App and runner behavior |
-| `src/runner` | Reusable workflow/action behavior |
-| `prompts` | AI stage behavior |
-| `schemas/stages` | Stage output contract behavior |
-| `.github/workflows` | Reusable workflow behavior |
-| `examples/consumer` | Starter consumer repository behavior |
+| Change area               | Expected runtime impact                            |
+| ------------------------- | -------------------------------------------------- |
+| `src/app`                 | App server image behavior                          |
+| `src/shared`              | App and runner behavior                            |
+| `src/runner`              | Reusable workflow/action behavior                  |
+| `prompts`                 | AI stage behavior                                  |
+| `schemas/stages`          | Stage output contract behavior                     |
+| `.github/workflows`       | Reusable workflow behavior                         |
+| `examples/consumer`       | Starter consumer repository behavior               |
+| `packages/git-vibe-setup` | Published setup CLI and packaged starter templates |
 
 Runner-only changes should not require app deployment unless they also touch
 shared code, app code, package metadata, Docker/deploy files, or deployment

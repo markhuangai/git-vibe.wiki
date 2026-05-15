@@ -12,7 +12,7 @@ GitVibe has two connected parts:
 ```mermaid
 flowchart LR
   Student[You] --> Repo[Your GitHub repository]
-  Repo --> Config[.github/git-vibe.yml and wrapper workflows]
+  Repo --> Config[.github/git-vibe.yml, wrapper workflows, and role files]
   GitHub[GitHub] -->|webhook event| Server[GitVibe app server]
   Server -->|starts workflow| Actions[GitHub Actions runner]
   Actions -->|runs AI stage| AI[AI provider or CLI]
@@ -21,22 +21,22 @@ flowchart LR
 
 Plain-language terms:
 
-| Term | Meaning |
-| --- | --- |
-| Repository | The GitHub project where issues, discussions, workflows, and pull requests live |
-| GitVibe app server | A small web server that listens for GitHub events |
-| Webhook | GitHub calling your server when something happens |
-| Workflow | A GitHub Actions automation file |
-| Secret | A private value stored in GitHub, such as a token or API key |
-| Variable | Non-secret configuration, such as a branch name |
-| PAT | Personal access token; GitVibe uses it to call GitHub APIs |
-| Docker | Runs the GitVibe app server in a container |
+| Term               | Meaning                                                                         |
+| ------------------ | ------------------------------------------------------------------------------- |
+| Repository         | The GitHub project where issues, discussions, workflows, and pull requests live |
+| GitVibe app server | A small web server that listens for GitHub events                               |
+| Webhook            | GitHub calling your server when something happens                               |
+| Workflow           | A GitHub Actions automation file                                                |
+| Secret             | A private value stored in GitHub, such as a token or API key                    |
+| Variable           | Non-secret configuration, such as a branch name                                 |
+| PAT                | Personal access token; GitVibe uses it to call GitHub APIs                      |
+| Docker             | Runs the GitVibe app server in a container                                      |
 
 ## Flow
 
 ```mermaid
 flowchart TD
-  A[1. Check requirements] --> B[2. Copy consumer starter]
+  A[1. Check requirements] --> B[2. Install consumer starter]
   B --> C[3. Configure GitVibe]
   C --> D[4. Add secrets and variables]
   D --> E[5. Run app server]
@@ -46,20 +46,20 @@ flowchart TD
 
 ## 1. Check Requirements
 
-Before copying files, confirm the repository and host meet
+Before installing starter files, confirm the repository and host meet
 [Setup Requirements](Setup-Requirements).
 
 ### Install Tools
 
 Use the official docs for your operating system.
 
-| Tool | Why you need it | Install link |
-| --- | --- | --- |
-| Git | Copy files, commit config, and work with repositories | [Set up Git - GitHub Docs](https://docs.github.com/en/get-started/git-basics/set-up-git) |
-| Docker Desktop | Easiest Docker install for a personal computer | [Docker Desktop docs](https://docs.docker.com/desktop/) |
-| Docker Engine | Docker install path for Linux servers | [Docker Engine install docs](https://docs.docker.com/engine/install/) |
-| Node.js | Required when building or running GitVibe from source | [Download Node.js](https://nodejs.org/en/download) |
-| Corepack and pnpm | Package manager tooling for local source builds | [Corepack README](https://github.com/nodejs/corepack) and [pnpm installation](https://pnpm.io/installation) |
+| Tool              | Why you need it                                       | Install link                                                                                                |
+| ----------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Git               | Copy files, commit config, and work with repositories | [Set up Git - GitHub Docs](https://docs.github.com/en/get-started/git-basics/set-up-git)                    |
+| Docker Desktop    | Easiest Docker install for a personal computer        | [Docker Desktop docs](https://docs.docker.com/desktop/)                                                     |
+| Docker Engine     | Docker install path for Linux servers                 | [Docker Engine install docs](https://docs.docker.com/engine/install/)                                       |
+| Node.js           | Required when building or running GitVibe from source | [Download Node.js](https://nodejs.org/en/download)                                                          |
+| Corepack and pnpm | Package manager tooling for local source builds       | [Corepack README](https://github.com/nodejs/corepack) and [pnpm installation](https://pnpm.io/installation) |
 
 Check Docker:
 
@@ -82,29 +82,31 @@ GitVibe expects Node `22` for local source builds. GitHub workflows install Node
 
 In the repository where GitVibe will run:
 
-| Feature | Where | Official docs |
-| --- | --- | --- |
-| Issues | Repository `Settings` -> `General` -> `Features` | GitHub repository settings |
-| Discussions | Repository `Settings` -> `General` -> `Features` | [Enable GitHub Discussions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/enabling-or-disabling-github-discussions-for-a-repository) |
-| Actions secrets | Repository `Settings` -> `Secrets and variables` -> `Actions` -> `Secrets` | [Using secrets in GitHub Actions](https://docs.github.com/en/actions/how-tos/security-for-github-actions/security-guides/using-secrets-in-github-actions) |
-| Actions variables | Repository `Settings` -> `Secrets and variables` -> `Actions` -> `Variables` | [Store information in variables](https://docs.github.com/actions/learn-github-actions/environment-variables) |
-| Webhooks | Repository `Settings` -> `Webhooks` | [About webhooks](https://docs.github.com/articles/creating-webhooks) |
-| Fine-grained PAT | GitHub account `Settings` -> `Developer settings` -> `Personal access tokens` | [Managing personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) |
+| Feature           | Where                                                                         | Official docs                                                                                                                                                                                                        |
+| ----------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Issues            | Repository `Settings` -> `General` -> `Features`                              | GitHub repository settings                                                                                                                                                                                           |
+| Discussions       | Repository `Settings` -> `General` -> `Features`                              | [Enable GitHub Discussions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/enabling-or-disabling-github-discussions-for-a-repository) |
+| Actions secrets   | Repository `Settings` -> `Secrets and variables` -> `Actions` -> `Secrets`    | [Using secrets in GitHub Actions](https://docs.github.com/en/actions/how-tos/security-for-github-actions/security-guides/using-secrets-in-github-actions)                                                            |
+| Actions variables | Repository `Settings` -> `Secrets and variables` -> `Actions` -> `Variables`  | [Store information in variables](https://docs.github.com/actions/learn-github-actions/environment-variables)                                                                                                         |
+| Webhooks          | Repository `Settings` -> `Webhooks`                                           | [About webhooks](https://docs.github.com/articles/creating-webhooks)                                                                                                                                                 |
+| Fine-grained PAT  | GitHub account `Settings` -> `Developer settings` -> `Personal access tokens` | [Managing personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)                                                               |
 
 You need admin access to configure webhooks and repository secrets. If you only
 have write access, ask the repository owner to complete those parts.
 
-## 2. Copy The Consumer Starter
+## 2. Install The Consumer Starter
 
 Run this from the repository that should use GitVibe:
 
 ```bash
-cp -R /path/to/git-vibe/examples/consumer/.github /path/to/consumer-repo/.github
+npx --package=git-vibe-setup git-vibe-setup
 ```
 
-Copy only `examples/consumer/.github`. Do not copy GitVibe implementation
-folders such as `src/`, `app/`, `investigate/`, `implement/`, or
-`review-matrix/`.
+`git-vibe-setup` fetches the latest stable `markhuangai/git-vibe` release,
+copies the packaged consumer starter, pins reusable workflow refs to that
+release tag, and stops before writing if any target file already exists. It
+does not authenticate to GitHub, create commits, open pull requests, or write
+secrets and variables.
 
 The starter contains:
 
@@ -113,15 +115,20 @@ The starter contains:
   git-vibe.yml
   workflows/
     address-feedback.yml
+    decompose.yml
     develop.yml
     investigate.yml
     materialize.yml
-    summarize.yml
     validate.yml
+.git-vibe/
+  role-group/
+    correctness.md
+    maintainability.md
+    security.md
 ```
 
 The wrapper workflows call GitVibe's reusable workflows. The config file tells
-the runner which AI profile and validation commands to use.
+the runner which AI profiles, role groups, and validation commands to use.
 
 ## 3. Configure GitVibe
 
@@ -134,10 +141,12 @@ Edit:
 At minimum, configure:
 
 - `ai.profiles` with at least one profile.
-- `ai.stages` so every stage names `profile` or `profiles`.
+- `ai.stages` so every stage names `profile` or `role_group`.
+- `.git-vibe/role-group/*.md` when a stage uses `role_group`.
 - `tests.commands` with the consumer repository validation commands.
 
-For a first setup, use one AI profile for all stages. The profile says:
+For a first setup, use one AI profile for every stage and role group. The
+profile says:
 
 - which adapter to use,
 - which model to call,
@@ -156,11 +165,11 @@ Create repository or organization secrets in GitHub:
 Repository Settings -> Secrets and variables -> Actions -> Secrets
 ```
 
-| Secret | What to put there |
-| --- | --- |
+| Secret                 | What to put there                                                                                                          |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `GITVIBE_GITHUB_TOKEN` | Fine-grained PAT with the permissions in [Security and Permissions](Security-and-Permissions#fine-grained-pat-permissions) |
-| `GITVIBE_AI_ENV_JSON` | JSON object containing AI provider keys, endpoint values, and optional CLI auth |
-| `WEBHOOK_SECRET` | A long random string shared between GitHub webhook settings and the app server |
+| `GITVIBE_AI_ENV_JSON`  | JSON object containing AI provider keys, endpoint values, and optional CLI auth                                            |
+| `WEBHOOK_SECRET`       | A long random string shared between GitHub webhook settings and the app server                                             |
 
 Example `GITVIBE_AI_ENV_JSON`:
 
@@ -180,11 +189,11 @@ Create optional repository variables in:
 Repository Settings -> Secrets and variables -> Actions -> Variables
 ```
 
-| Variable | When to use it |
-| --- | --- |
-| `GITVIBE_BASE_BRANCH` | Use a branch other than the repository default branch |
-| `GITVIBE_DISCUSSION_CATEGORY` | Use a Discussion category other than `Ideas` |
-| `GITVIBE_AI_MODEL` | Override the model used by the AI smoke test |
+| Variable                      | When to use it                                        |
+| ----------------------------- | ----------------------------------------------------- |
+| `GITVIBE_BASE_BRANCH`         | Use a branch other than the repository default branch |
+| `GITVIBE_DISCUSSION_CATEGORY` | Use a Discussion category other than `Ideas`          |
+| `GITVIBE_AI_MODEL`            | Override the model used by the AI smoke test          |
 
 Variables are not secret. Do not put tokens or API keys in variables.
 
@@ -210,7 +219,7 @@ curl http://localhost:3000/health
 Expected response:
 
 ```json
-{"ok":true}
+{ "ok": true }
 ```
 
 Local source run from the GitVibe project directory:
@@ -238,12 +247,12 @@ In the consumer repository, create a webhook:
 Repository Settings -> Webhooks -> Add webhook
 ```
 
-| Field | Value |
-| --- | --- |
-| Payload URL | `https://your-public-gitvibe-url/webhooks` |
-| Content type | `application/json` |
-| Secret | Same value as `GITHUB_WEBHOOK_SECRET` or deployed `WEBHOOK_SECRET` |
-| SSL verification | Enabled |
+| Field            | Value                                                              |
+| ---------------- | ------------------------------------------------------------------ |
+| Payload URL      | `https://your-public-gitvibe-url/webhooks`                         |
+| Content type     | `application/json`                                                 |
+| Secret           | Same value as `GITHUB_WEBHOOK_SECRET` or deployed `WEBHOOK_SECRET` |
+| SSL verification | Enabled                                                            |
 
 Select the events listed in
 [Webhook Events](Setup-Requirements#webhook-events). Do not use "Send me
@@ -251,16 +260,17 @@ everything".
 
 ## 7. Use GitVibe
 
-Start with investigation or summary because those do not write code.
+Start with investigation, validation, or decomposition because those do not
+write code.
 
-| Task | Human action | Result |
-| --- | --- | --- |
-| Investigate a bug issue | Add `git-vibe:investigate` or comment `/git-vibe investigate` | Runs `investigate.yml` and posts findings |
-| Summarize a feature discussion | Comment `/git-vibe summarize` | Runs `summarize.yml` |
-| Validate issue or discussion | Add `git-vibe:validate` | Runs `validate.yml` |
-| Approve investigated issue | Add `git-vibe:approved` after `gvi:investigated` exists | Runs `develop.yml` |
-| Materialize feature discussion | Add `git-vibe:approved` to the discussion | Runs `materialize.yml` and creates an issue |
-| Address PR feedback | Submit a trusted changes-requested review or comment `/git-vibe address-feedback` | Runs `address-feedback.yml` |
+| Task                                     | Human action                                                                      | Result                                           |
+| ---------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Investigate a bug issue                  | Add `git-vibe:investigate` or comment `/git-vibe investigate`                     | Runs `investigate.yml` and posts findings        |
+| Validate issue or discussion             | Add `git-vibe:validate`                                                           | Runs `validate.yml`                              |
+| Decompose a validated feature discussion | Add `git-vibe:decompose` after `gvi:validated` exists                             | Runs `decompose.yml` and posts a story-unit plan |
+| Approve investigated issue               | Add `git-vibe:approved` after `gvi:investigated` exists                           | Runs `develop.yml`                               |
+| Materialize feature discussion           | Add `git-vibe:approved` to the discussion after `gvi:decomposed` exists           | Runs `materialize.yml` and creates an issue      |
+| Address PR feedback                      | Submit a trusted changes-requested review or comment `/git-vibe address-feedback` | Runs `address-feedback.yml`                      |
 
 If a comment command is accepted, GitVibe adds a rocket reaction or posts a
 queued workflow comment.

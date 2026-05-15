@@ -21,11 +21,13 @@ stateDiagram-v2
   Investigation --> InvestigatedIssue: ready
   InvestigatedIssue --> Development: approved label
 
-  FeatureDiscussion --> Summary: summarize command
-  Summary --> Validation: validate label
+  FeatureDiscussion --> Validation: validate label
   Validation --> FeatureBlocked: needs context
   FeatureBlocked --> Validation: maintainer clarifies and retries
-  Validation --> Materialize: approved label
+  Validation --> Decomposition: decompose label
+  Decomposition --> FeatureBlocked: needs context
+  Decomposition --> ReadyToMaterialize: decomposition posted
+  ReadyToMaterialize --> Materialize: approved label
   Materialize --> Development: implementation issue created
 
   Development --> ReviewMatrix: implementation and validation pass
@@ -46,15 +48,15 @@ stateDiagram-v2
 
 ## Workflow Reference
 
-| Workflow | Triggered by | Main target | Writes code? |
-| --- | --- | --- | --- |
-| `investigate.yml` | `/git-vibe investigate` or `git-vibe:investigate` | Issue, or PR feedback investigation mode | No |
-| `summarize.yml` | `/git-vibe summarize` | Discussion | No |
-| `validate.yml` | `git-vibe:validate` | Issue or Discussion | No |
-| `materialize.yml` | `git-vibe:approved` on Discussion | Discussion to implementation issue | No code changes |
-| `develop.yml` | `git-vibe:approved` on investigated issue or review-fix issue | Issue chain | Yes, on `git-vibe/{root-issue}` |
-| `address-feedback.yml` | Trusted `changes_requested` review or `/git-vibe address-feedback` | Existing PR branch | Conditional |
-| `ai-smoke.yml` | Manual workflow dispatch | Runner/provider setup | No repository changes |
+| Workflow               | Triggered by                                                       | Main target                              | Writes code?                    |
+| ---------------------- | ------------------------------------------------------------------ | ---------------------------------------- | ------------------------------- |
+| `investigate.yml`      | `/git-vibe investigate` or `git-vibe:investigate`                  | Issue, or PR feedback investigation mode | No                              |
+| `validate.yml`         | `git-vibe:validate`                                                | Issue or Discussion                      | No                              |
+| `decompose.yml`        | `git-vibe:decompose` on validated Discussion                       | Story-unit decomposition plan            | No                              |
+| `materialize.yml`      | `git-vibe:approved` on decomposed Discussion                       | Discussion to implementation issue       | No code changes                 |
+| `develop.yml`          | `git-vibe:approved` on investigated issue or review-fix issue      | Issue chain                              | Yes, on `git-vibe/{root-issue}` |
+| `address-feedback.yml` | Trusted `changes_requested` review or `/git-vibe address-feedback` | Existing PR branch                       | Conditional                     |
+| `ai-smoke.yml`         | Manual workflow dispatch                                           | Runner/provider setup                    | No repository changes           |
 
 Reusable workflows install Node `22` and pnpm `10.33.3`, then build and run the
 source-backed composite action for each stage.
@@ -99,12 +101,12 @@ sequenceDiagram
   participant Issue
 
   Community->>Discussion: Discuss feature request
-  Maintainer->>Discussion: /git-vibe summarize
-  App->>WF: Dispatch summarize.yml
-  WF->>Discussion: Post summary, open questions, risks
   Maintainer->>Discussion: Add git-vibe:validate
   App->>WF: Dispatch validate.yml
   WF->>Discussion: Confirm readiness or ask for more context
+  Maintainer->>Discussion: Add git-vibe:decompose after gvi:validated
+  App->>WF: Dispatch decompose.yml
+  WF->>Discussion: Post story-unit decomposition plan
   Maintainer->>Discussion: Add git-vibe:approved
   App->>WF: Dispatch materialize.yml
   WF->>Issue: Create implementation issue with backlinks
@@ -164,7 +166,8 @@ hidden markers:
 
 ```mermaid
 flowchart LR
-  Discussion -->|materialize| Issue
+  Discussion -->|decompose| DecompositionPlan[decomposition plan]
+  DecompositionPlan -->|materialize| Issue
   Issue -->|develop| Branch[git-vibe/root issue branch]
   Branch -->|create-pr| PR
   PR -->|feedback| PRBranch[existing PR branch]

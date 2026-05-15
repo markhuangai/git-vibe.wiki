@@ -29,7 +29,7 @@ curl -fsS http://localhost:3000/health
 Expected response:
 
 ```json
-{"ok":true}
+{ "ok": true }
 ```
 
 ## Docker Compose
@@ -54,7 +54,8 @@ Runtime env details live in
 
 ## Deployment Workflow
 
-The app deploy workflow builds and pushes:
+The app deploy workflow runs from `dev` when app, shared, package, Docker, or
+deploy files change. It builds and pushes:
 
 ```text
 ghcr.io/markhuangai/git-vibe:<commit-sha>
@@ -80,18 +81,18 @@ flowchart TD
 
 ## Common Symptoms
 
-| Symptom | Likely cause | Check |
-| --- | --- | --- |
-| `GITHUB_WEBHOOK_SECRET is required` | Runtime env missing | [Runtime Environment](Setup-Requirements#runtime-environment) |
-| `invalid GitHub signature` | Webhook secret mismatch | GitHub webhook secret and app env |
-| Command returns 403 | Actor is not `write`, `maintain`, or `admin` | [Trusted Actor Model](Security-and-Permissions#trusted-actor-model) |
-| Protected label removed | Untrusted actor or invalid internal label | [Protected Label Policy](Security-and-Permissions#protected-label-policy) |
-| Approval label removed from issue | Issue lacks `gvi:investigated` | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels) |
-| Workflow dispatch fails | PAT lacks Actions or workflow access | [Fine-Grained PAT Permissions](Security-and-Permissions#fine-grained-pat-permissions) |
-| Feature issue conversion fails | Discussions disabled, category missing, or token lacks Discussions access | [Repository Prerequisites](Setup-Requirements#repository-prerequisites) |
-| AI profile error | Missing stage profile or bundle key | [Config Failure Modes](Configuration#config-failure-modes) |
-| CLI adapter install fails | Runner lacks curl, pnpm/Corepack, npm path, or network | [Host Prerequisites](Setup-Requirements#host-prerequisites) |
-| PR feedback blocks immediately | PR head branch is from another repository | [Security Boundaries](Security-and-Permissions#security-boundaries) |
+| Symptom                             | Likely cause                                                              | Check                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `GITHUB_WEBHOOK_SECRET is required` | Runtime env missing                                                       | [Runtime Environment](Setup-Requirements#runtime-environment)                         |
+| `invalid GitHub signature`          | Webhook secret mismatch                                                   | GitHub webhook secret and app env                                                     |
+| Command returns 403                 | Actor is not `write`, `maintain`, or `admin`                              | [Trusted Actor Model](Security-and-Permissions#trusted-actor-model)                   |
+| Protected label removed             | Untrusted actor or invalid internal label                                 | [Protected Label Policy](Security-and-Permissions#protected-label-policy)             |
+| Approval label removed from issue   | Issue lacks `gvi:investigated`                                            | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                    |
+| Workflow dispatch fails             | PAT lacks Actions or workflow access                                      | [Fine-Grained PAT Permissions](Security-and-Permissions#fine-grained-pat-permissions) |
+| Feature issue conversion fails      | Discussions disabled, category missing, or token lacks Discussions access | [Repository Prerequisites](Setup-Requirements#repository-prerequisites)               |
+| AI profile error                    | Missing stage profile or bundle key                                       | [Config Failure Modes](Configuration#config-failure-modes)                            |
+| CLI adapter install fails           | Runner lacks curl, pnpm/Corepack, npm path, or network                    | [Host Prerequisites](Setup-Requirements#host-prerequisites)                           |
+| PR feedback blocks immediately      | PR head branch is from another repository                                 | [Security Boundaries](Security-and-Permissions#security-boundaries)                   |
 
 ## Workflow Debugging
 

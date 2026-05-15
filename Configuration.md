@@ -22,12 +22,12 @@ flowchart TD
 
 Current implementation detail:
 
-| Surface | Currently read by | Effective fields |
-| --- | --- | --- |
-| App runtime env | `src/app/server.ts` | `GITHUB_WEBHOOK_SECRET`, `GITVIBE_GITHUB_TOKEN`, `GITHUB_API_URL`, `GITHUB_REPOSITORY`, `GITVIBE_DISCUSSION_CATEGORY`, `PORT` |
-| GitHub repository variables | App and runner | `GITVIBE_BASE_BRANCH`; deploy workflow also uses `GITVIBE_DISCUSSION_CATEGORY` |
-| `.github/git-vibe.yml` | Runner actions | `ai`, `tests.commands`, and repository prompt additions by file path |
-| Example-only or planned config shape | Documentation and examples | `permissions`, `labels`, `commands`, `event_delivery` non-webhook modes, community triggers, `external_agents` |
+| Surface                              | Currently read by          | Effective fields                                                                                                              |
+| ------------------------------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| App runtime env                      | `src/app/server.ts`        | `GITHUB_WEBHOOK_SECRET`, `GITVIBE_GITHUB_TOKEN`, `GITHUB_API_URL`, `GITHUB_REPOSITORY`, `GITVIBE_DISCUSSION_CATEGORY`, `PORT` |
+| GitHub repository variables          | App and runner             | `GITVIBE_BASE_BRANCH`; deploy workflow also uses `GITVIBE_DISCUSSION_CATEGORY`                                                |
+| `.github/git-vibe.yml`               | Runner actions             | `ai`, `tests.commands`, and repository prompt additions by file path                                                          |
+| Example-only or planned config shape | Documentation and examples | `permissions`, `labels`, `commands`, `event_delivery` non-webhook modes, community triggers, `external_agents`                |
 
 The example config includes future-facing sections. Today, the app hard-codes
 the command prefix, managed labels, and trusted permission set. Treat this page
@@ -51,20 +51,30 @@ ai:
           from_bundle: GITVIBE_AI_API_KEY
       reasoning:
         effort: high
+  role_groups:
+    review_gate:
+      synthesizer: local_proxy
+      parallel: 2
+      roles:
+        - role: correctness.md
+          profile: local_proxy
+        - role: security.md
+          profile: local_proxy
+        - role: maintainability.md
+          profile: local_proxy
   stages:
     investigate:
-      profile: local_proxy
-    summarize:
-      profile: local_proxy
+      role_group: review_gate
     validate:
+      role_group: review_gate
+    decompose:
       profile: local_proxy
     materialize:
       profile: local_proxy
     implement:
       profile: local_proxy
     review-matrix:
-      profiles:
-        - local_proxy
+      role_group: review_gate
     create-pr:
       profile: local_proxy
     address-pr-feedback:
@@ -74,8 +84,8 @@ tests:
   commands: []
 ```
 
-Every active stage must define `profile` or `profiles`. GitVibe fails fast if a
-stage has no explicit profile routing.
+Every active stage must define `profile` or `role_group`. GitVibe fails fast if
+a stage has no explicit profile routing.
 
 ## AI Profiles
 
@@ -90,16 +100,16 @@ ai:
 
 Common fields:
 
-| Field | Required | Notes |
-| --- | --- | --- |
-| `enabled` | No | Present in examples; current runner enforces `enabled` on stage config, not profile config |
-| `adapter` | No | Defaults to `ai-sdk-agentool`; supported values are `ai-sdk-agentool`, `cli-codex`, `cli-claude-code` |
-| `model` | Required for CLI adapters | Model name passed to Codex or Claude Code |
-| `provider.model` | Required for AI SDK profiles | Model name for `ai-sdk-agentool` |
-| `reasoning.effort` | No | Passed to adapters that support reasoning effort |
-| `reasoning.summary` | No | Used by `cli-codex` |
-| `context_window_tokens` | No | Per-profile context window used for usage logging and compaction |
-| `provider_options` | No | Adapter/provider-specific passthrough |
+| Field                   | Required                     | Notes                                                                                                 |
+| ----------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `enabled`               | No                           | Present in examples; current runner enforces `enabled` on stage config, not profile config            |
+| `adapter`               | No                           | Defaults to `ai-sdk-agentool`; supported values are `ai-sdk-agentool`, `cli-codex`, `cli-claude-code` |
+| `model`                 | Required for CLI adapters    | Model name passed to Codex or Claude Code                                                             |
+| `provider.model`        | Required for AI SDK profiles | Model name for `ai-sdk-agentool`                                                                      |
+| `reasoning.effort`      | No                           | Passed to adapters that support reasoning effort                                                      |
+| `reasoning.summary`     | No                           | Used by `cli-codex`                                                                                   |
+| `context_window_tokens` | No                           | Per-profile context window used for usage logging and compaction                                      |
+| `provider_options`      | No                           | Adapter/provider-specific passthrough                                                                 |
 
 ### AI SDK Profile
 
@@ -185,15 +195,17 @@ ai:
 
 Routing rules:
 
-| Shape | Meaning |
-| --- | --- |
-| `profile: local_proxy` | Use one profile |
-| `profiles: [codex_cli, local_proxy]` | Try profiles in order |
-| `fallback_profile: codex_cli` | Append fallback profile if it is not already listed |
-| `enabled: false` | Stage errors as disabled |
-| `tools: [...]` | Restrict tools to a subset allowed by the stage definition |
+| Shape                         | Meaning                                                        |
+| ----------------------------- | -------------------------------------------------------------- |
+| `profile: local_proxy`        | Use one profile                                                |
+| `role_group: review_gate`     | Run configured role jobs in parallel and synthesize one result |
+| `fallback_profile: codex_cli` | Optional fallback for single-profile execution                 |
+| `enabled: false`              | Stage errors as disabled                                       |
+| `tools: [...]`                | Restrict tools to a subset allowed by the stage definition     |
 
-A stage cannot define both `profile` and `profiles`.
+A stage cannot define both `profile` and `role_group`. `role_group` is allowed
+only for read-only stages: `investigate`, `validate`, `decompose`, and
+`review-matrix`.
 
 Default stage targets, schemas, tools, and next states are in
 [Stage Reference](AI-and-Stage-Contracts#stage-reference).
@@ -217,14 +229,14 @@ bounded output, git status, and diff stat back into a validation repair attempt.
 
 Supported budget keys include:
 
-| Key | Default | Purpose |
-| --- | --- | --- |
-| `ai.budgets.default_max_turns` | `90` | General stage turn budget in docs and examples |
-| `ai.budgets.implementation_max_turns` | `200` | Implementation workflow input default |
-| `ai.budgets.feedback_max_turns` | `120` | PR feedback workflow input default |
-| `ai.budgets.validation_repair_attempts` | `3` | Repair attempts after validation command failures |
-| `ai.budgets.validation_repair_max_turns` | `45` | AI turns per validation repair |
-| `ai.budgets.max_context_window_tokens` | `200000` | AI SDK context compaction window |
+| Key                                      | Default  | Purpose                                           |
+| ---------------------------------------- | -------- | ------------------------------------------------- |
+| `ai.budgets.default_max_turns`           | `90`     | General stage turn budget in docs and examples    |
+| `ai.budgets.implementation_max_turns`    | `200`    | Implementation workflow input default             |
+| `ai.budgets.feedback_max_turns`          | `120`    | PR feedback workflow input default                |
+| `ai.budgets.validation_repair_attempts`  | `3`      | Repair attempts after validation command failures |
+| `ai.budgets.validation_repair_max_turns` | `45`     | AI turns per validation repair                    |
+| `ai.budgets.max_context_window_tokens`   | `200000` | AI SDK context compaction window                  |
 
 Workflow inputs own many runtime budgets. The config budget currently used
 directly by code is `ai.budgets.max_context_window_tokens`; validation repair
@@ -276,10 +288,11 @@ environments unless the profile maps them explicitly.
 
 ## Config Failure Modes
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
-| `ai.stages.<stage> must define profile or profiles` | Stage routing missing | Add `profile` or `profiles` |
-| `Stage AI config cannot define both profile and profiles` | Both shapes used | Keep one routing shape |
-| `GITVIBE_AI_ENV_JSON must be valid JSON` | Secret is malformed | Store a JSON object string |
-| `GITVIBE_AI_ENV_JSON.<key> must be a string` | Bundle value is not a string | Quote or escape the value |
-| `ai.stages.<stage>.tools includes disallowed tools` | Stage requested a tool outside its contract | Use the stage tool list in [Stage Reference](AI-and-Stage-Contracts#stage-reference) |
+| Symptom                                                               | Likely cause                                | Fix                                                                                  |
+| --------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `ai.stages.<stage> must define profile or role_group`                 | Stage routing missing                       | Add `profile` or `role_group`                                                        |
+| `ai.stages.<stage> cannot define both profile and role_group`         | Both shapes used                            | Keep one routing shape                                                               |
+| `ai.stages.<stage>.role_group is only supported for read-only stages` | A write/publish stage used a role group     | Use `profile` for write or publishing stages                                         |
+| `GITVIBE_AI_ENV_JSON must be valid JSON`                              | Secret is malformed                         | Store a JSON object string                                                           |
+| `GITVIBE_AI_ENV_JSON.<key> must be a string`                          | Bundle value is not a string                | Quote or escape the value                                                            |
+| `ai.stages.<stage>.tools includes disallowed tools`                   | Stage requested a tool outside its contract | Use the stage tool list in [Stage Reference](AI-and-Stage-Contracts#stage-reference) |

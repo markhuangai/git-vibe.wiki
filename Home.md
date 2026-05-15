@@ -9,18 +9,18 @@ duplicating tables.
 
 ## Start Here
 
-| Need | Page |
-| --- | --- |
-| Install GitVibe with beginner explanations | [Quick Start](Quick-Start) |
-| Check prerequisites, secrets, webhook events, and runtime env | [Setup Requirements](Setup-Requirements) |
-| Configure `.github/git-vibe.yml`, AI profiles, stage routing, and tests | [Configuration](Configuration) |
-| Learn the `/git-vibe` commands and labels | [Commands and Labels](Commands-and-Labels) |
-| Understand bug, feature, implementation, and PR feedback flows | [Workflows and Lifecycle](Workflows-and-Lifecycle) |
-| Understand app, runner, and shared runtime boundaries | [Architecture](Architecture) |
-| Understand AI context, stage schemas, adapters, and tools | [AI and Stage Contracts](AI-and-Stage-Contracts) |
-| Scope tokens and understand trust boundaries | [Security and Permissions](Security-and-Permissions) |
-| Work on GitVibe itself | [Development and Testing](Development-and-Testing) |
-| Run, monitor, and troubleshoot the app server | [Operations and Troubleshooting](Operations-and-Troubleshooting) |
+| Need                                                                    | Page                                                             |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Install GitVibe with beginner explanations                              | [Quick Start](Quick-Start)                                       |
+| Check prerequisites, secrets, webhook events, and runtime env           | [Setup Requirements](Setup-Requirements)                         |
+| Configure `.github/git-vibe.yml`, AI profiles, stage routing, and tests | [Configuration](Configuration)                                   |
+| Learn the `/git-vibe` commands and labels                               | [Commands and Labels](Commands-and-Labels)                       |
+| Understand bug, feature, implementation, and PR feedback flows          | [Workflows and Lifecycle](Workflows-and-Lifecycle)               |
+| Understand app, runner, and shared runtime boundaries                   | [Architecture](Architecture)                                     |
+| Understand AI context, stage schemas, adapters, and tools               | [AI and Stage Contracts](AI-and-Stage-Contracts)                 |
+| Scope tokens and understand trust boundaries                            | [Security and Permissions](Security-and-Permissions)             |
+| Work on GitVibe itself                                                  | [Development and Testing](Development-and-Testing)               |
+| Run, monitor, and troubleshoot the app server                           | [Operations and Troubleshooting](Operations-and-Troubleshooting) |
 
 ## System Map
 
@@ -54,4 +54,4 @@ merge decisions.
 
 The wiki was written against the implementation in `../git-vibe`, including
 `src/app`, `src/runner`, `src/shared`, `.github/workflows`, `examples/consumer`,
-and the existing `docs` directory.
+`packages/git-vibe-setup`, and the existing `docs` directory.

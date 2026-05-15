@@ -1,8 +1,9 @@
 # Architecture
 
-GitVibe is one TypeScript package split by runtime ownership. The app server
-orchestrates GitHub events. Reusable workflows and composite actions execute AI
-stages on GitHub runners.
+GitVibe is a pnpm workspace. The root `@git-vibe/app` package is split by
+runtime ownership, while `packages/git-vibe-setup` ships the standalone
+consumer setup CLI. The app server orchestrates GitHub events. Reusable
+workflows and composite actions execute AI stages on GitHub runners.
 
 ## Runtime Boundaries
 
@@ -72,31 +73,31 @@ Other routes return `404`.
 
 ## App Responsibilities
 
-| Area | Behavior |
-| --- | --- |
-| Webhook verification | Verifies GitHub `x-hub-signature-256` |
-| Label bootstrap | Creates managed `git-vibe:*` and `gvi:*` labels |
-| Actor authorization | Accepts trusted actors with `write`, `maintain`, or `admin` repository permission |
-| Feature issue intake | Converts feature issue forms into linked Discussions when possible |
-| Command dispatch | Handles `/git-vibe investigate`, `/git-vibe summarize`, and `/git-vibe address-feedback` |
-| Label dispatch | Handles `git-vibe:investigate`, `git-vibe:validate`, and `git-vibe:approved` |
-| PR review dispatch | Handles trusted `changes_requested` reviews |
-| PR state tracking | Marks trusted approvals and merged GitVibe PRs |
+| Area                 | Behavior                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| Webhook verification | Verifies GitHub `x-hub-signature-256`                                                              |
+| Label bootstrap      | Creates managed `git-vibe:*` and `gvi:*` labels                                                    |
+| Actor authorization  | Accepts trusted actors with `write`, `maintain`, or `admin` repository permission                  |
+| Feature issue intake | Converts feature issue forms into linked Discussions when possible                                 |
+| Command dispatch     | Handles `/git-vibe investigate` and `/git-vibe address-feedback`                                   |
+| Label dispatch       | Handles `git-vibe:investigate`, `git-vibe:validate`, `git-vibe:decompose`, and `git-vibe:approved` |
+| PR review dispatch   | Handles trusted `changes_requested` reviews                                                        |
+| PR state tracking    | Marks trusted approvals and merged GitVibe PRs                                                     |
 
 App runtime values are listed in
 [Runtime Environment](Setup-Requirements#runtime-environment).
 
 ## Runner Responsibilities
 
-| Area | Behavior |
-| --- | --- |
-| Config loading | Reads `.github/git-vibe.yml` from the consumer workspace |
-| Context assembly | Builds issue, discussion, or PR context packets |
-| Prompt rendering | Combines GitVibe prompts, repository prompt additions, schema, and context |
-| AI execution | Routes to `ai-sdk-agentool`, `cli-codex`, or `cli-claude-code` |
-| Validation | Validates stage output against JSON Schema |
+| Area                 | Behavior                                                                      |
+| -------------------- | ----------------------------------------------------------------------------- |
+| Config loading       | Reads `.github/git-vibe.yml` from the consumer workspace                      |
+| Context assembly     | Builds issue, discussion, or PR context packets                               |
+| Prompt rendering     | Combines GitVibe prompts, repository prompt additions, schema, and context    |
+| AI execution         | Routes to `ai-sdk-agentool`, `cli-codex`, or `cli-claude-code`                |
+| Validation           | Validates stage output against JSON Schema                                    |
 | Deterministic writes | Applies label transitions, branch writes, PR creation, comments, and handoffs |
-| Artifacts | Writes context and result JSON files under the runner temp directory |
+| Artifacts            | Writes context and result JSON files under the runner temp directory          |
 
 Stage details live in [AI and Stage Contracts](AI-and-Stage-Contracts).
 
@@ -115,12 +116,12 @@ flowchart TD
   Polling --> Planned
 ```
 
-| Mode | Status | Notes |
-| --- | --- | --- |
+| Mode      | Status      | Notes                                                                  |
+| --------- | ----------- | ---------------------------------------------------------------------- |
 | `webhook` | Implemented | Production default; GitHub sends repository webhooks to the app server |
-| `relay` | Planned | Intended for tunnel or relay providers |
-| `actions` | Planned | Intended for no-server receiver workflows |
-| `polling` | Planned | Intended for scheduled GitHub API scans |
+| `relay`   | Planned     | Intended for tunnel or relay providers                                 |
+| `actions` | Planned     | Intended for no-server receiver workflows                              |
+| `polling` | Planned     | Intended for scheduled GitHub API scans                                |
 
 ## Workflow Dispatch Ref
 
