@@ -30,19 +30,17 @@ stateDiagram-v2
   ReadyToMaterialize --> Materialize: approved label
   Materialize --> Development: implementation issue created
 
-  Development --> ReviewMatrix: implementation and validation pass
-  ReviewMatrix --> ReviewFixIssue: changes required
-  ReviewFixIssue --> Development: follow-up develop run
-  ReviewMatrix --> PullRequest: review passed
+  Development --> PullRequest: implement, validate, create or update PR
+  PullRequest --> ReviewMatrix: automatic or git-vibe:review
+  ReviewMatrix --> PullRequestReady: review passed
+  ReviewMatrix --> FeedbackInvestigation: changes required
 
-  PullRequest --> FeedbackInvestigation: trusted change request or feedback command
-  FeedbackInvestigation --> PullRequest: no fixes needed
+  PullRequestReady --> FeedbackInvestigation: trusted change request or feedback command
+  FeedbackInvestigation --> PullRequestReady: no fixes needed
   FeedbackInvestigation --> FeedbackImplementation: fixes required
-  FeedbackImplementation --> FeedbackReview: review matrix
-  FeedbackReview --> PullRequest: review passed
-  FeedbackReview --> FeedbackBlocked: still blocked
+  FeedbackImplementation --> ReviewMatrix: update existing PR branch
 
-  PullRequest --> HumanMerge: human review and merge
+  PullRequestReady --> HumanMerge: human review and merge
   HumanMerge --> [*]
 ```
 
@@ -54,7 +52,8 @@ stateDiagram-v2
 | `validate.yml`         | `git-vibe:validate`                                                | Issue or Discussion                      | No                              |
 | `decompose.yml`        | `git-vibe:decompose` on validated Discussion                       | Story-unit decomposition plan            | No                              |
 | `materialize.yml`      | `git-vibe:approved` on decomposed Discussion                       | Discussion to implementation issue       | No code changes                 |
-| `develop.yml`          | `git-vibe:approved` on investigated issue or review-fix issue      | Issue chain                              | Yes, on `git-vibe/{root-issue}` |
+| `develop.yml`          | `git-vibe:approved` on investigated issue                          | Issue branch, then pull request          | Yes, on `git-vibe/{root-issue}` |
+| `review.yml`           | `git-vibe:review` on an existing PR                                | Pull request review matrix               | No                              |
 | `address-feedback.yml` | Trusted `changes_requested` review or `/git-vibe address-feedback` | Existing PR branch                       | Conditional                     |
 | `ai-smoke.yml`         | Manual workflow dispatch                                           | Runner/provider setup                    | No repository changes           |
 
@@ -125,18 +124,19 @@ flowchart TD
   D -->|no| E[Validation repair attempt]
   E --> C
   D -->|yes| F[Commit and push git-vibe/root issue branch]
-  F --> G[review-matrix job]
-  G --> H{Review result}
-  H -->|changes-required| I[Create gvi:review-fix issue]
-  I --> J[Dispatch follow-up develop run]
-  J --> K[Current run fails before PR creation]
-  H -->|review-passed| L[create-pr job]
-  L --> M[Human PR review]
+  F --> G[create-pr job]
+  G --> H[review-matrix job on PR]
+  H --> I{Review result}
+  I -->|review-passed| J[PR gvi:ready-for-approval]
+  I -->|changes-required| K[PR gvi:blocked]
+  K --> L[address-feedback.yml can update PR branch]
+  J --> M[Human PR review]
 ```
 
-The review matrix is a separate gate after implementation. Required fixes create
-internal review-fix issues with hidden markers; the later follow-up run creates
-or updates the PR only after review passes.
+The review matrix is a PR-scoped gate after `develop.yml` creates or updates the
+pull request. Required fixes are posted on the PR and can be handled by
+`address-feedback.yml`; `develop.yml` does not wait for review to pass before PR
+creation.
 
 ## PR Feedback Loop
 
@@ -151,7 +151,7 @@ flowchart TD
   G --> H[review-matrix]
   H --> I{Review result}
   I -->|review-passed| J[gvi:ready-for-approval]
-  I -->|changes-required| K[gvi:blocked and gvi:review-fix]
+  I -->|changes-required| K[gvi:blocked]
   K --> L[Redispatch address-feedback up to retry limit]
 ```
 
@@ -170,9 +170,9 @@ flowchart LR
   DecompositionPlan -->|materialize| Issue
   Issue -->|develop| Branch[git-vibe/root issue branch]
   Branch -->|create-pr| PR
-  PR -->|feedback| PRBranch[existing PR branch]
-  ReviewMatrix -->|changes required| ReviewFix[gvi:review-fix issue]
-  ReviewFix --> Branch
+  PR -->|review| ReviewMatrix
+  ReviewMatrix -->|changes required| Feedback[address-feedback.yml]
+  Feedback -->|fixes| PRBranch[existing PR branch]
 ```
 
 Result comments include workflow links when available. Runner stages delete

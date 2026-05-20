@@ -10,7 +10,7 @@ workflows and composite actions execute AI stages on GitHub runners.
 ```text
 src/
   app/       webhook server and repository orchestration
-  runner/    action runtime, context assembly, prompts, schemas, AI execution
+  runner/    action runtime, context, prompts, schemas, AI, branch updates
   shared/    GitHub helpers, labels, stages, traceability, shared types
 ```
 
@@ -73,31 +73,31 @@ Other routes return `404`.
 
 ## App Responsibilities
 
-| Area                 | Behavior                                                                                           |
-| -------------------- | -------------------------------------------------------------------------------------------------- |
-| Webhook verification | Verifies GitHub `x-hub-signature-256`                                                              |
-| Label bootstrap      | Creates managed `git-vibe:*` and `gvi:*` labels                                                    |
-| Actor authorization  | Accepts trusted actors with `write`, `maintain`, or `admin` repository permission                  |
-| Feature issue intake | Converts feature issue forms into linked Discussions when possible                                 |
-| Command dispatch     | Handles `/git-vibe investigate` and `/git-vibe address-feedback`                                   |
-| Label dispatch       | Handles `git-vibe:investigate`, `git-vibe:validate`, `git-vibe:decompose`, and `git-vibe:approved` |
-| PR review dispatch   | Handles trusted `changes_requested` reviews                                                        |
-| PR state tracking    | Marks trusted approvals and merged GitVibe PRs                                                     |
+| Area                 | Behavior                                                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Webhook verification | Verifies GitHub `x-hub-signature-256`                                                                                 |
+| Label bootstrap      | Creates managed `git-vibe:*` and `gvi:*` labels                                                                       |
+| Actor authorization  | Accepts trusted actors with `write`, `maintain`, or `admin` repository permission                                     |
+| Feature issue intake | Converts feature issue forms into linked Discussions when possible                                                    |
+| Command dispatch     | Handles `/git-vibe investigate` and `/git-vibe address-feedback`                                                      |
+| Label dispatch       | Handles `git-vibe:investigate`, `git-vibe:validate`, `git-vibe:decompose`, `git-vibe:approved`, and `git-vibe:review` |
+| PR feedback dispatch | Handles trusted `changes_requested` reviews                                                                           |
+| PR state tracking    | Marks trusted approvals and merged GitVibe PRs                                                                        |
 
 App runtime values are listed in
 [Runtime Environment](Setup-Requirements#runtime-environment).
 
 ## Runner Responsibilities
 
-| Area                 | Behavior                                                                      |
-| -------------------- | ----------------------------------------------------------------------------- |
-| Config loading       | Reads `.github/git-vibe.yml` from the consumer workspace                      |
-| Context assembly     | Builds issue, discussion, or PR context packets                               |
-| Prompt rendering     | Combines GitVibe prompts, repository prompt additions, schema, and context    |
-| AI execution         | Routes to `ai-sdk-agentool`, `cli-codex`, or `cli-claude-code`                |
-| Validation           | Validates stage output against JSON Schema                                    |
-| Deterministic writes | Applies label transitions, branch writes, PR creation, comments, and handoffs |
-| Artifacts            | Writes context and result JSON files under the runner temp directory          |
+| Area                 | Behavior                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| Config loading       | Reads `.github/git-vibe.yml` from the consumer workspace                              |
+| Context assembly     | Builds issue, discussion, or PR context packets                                       |
+| Prompt rendering     | Combines GitVibe prompts, repository prompt additions, schema, and context            |
+| AI execution         | Routes to `ai-sdk-agentool`, `cli-codex`, or `cli-claude-code`                        |
+| Validation           | Validates stage output against JSON Schema                                            |
+| Deterministic writes | Applies label transitions, shared branch updates, PR creation, comments, and handoffs |
+| Artifacts            | Writes context and result JSON files under the runner temp directory                  |
 
 Stage details live in [AI and Stage Contracts](AI-and-Stage-Contracts).
 

@@ -119,6 +119,7 @@ The starter contains:
     develop.yml
     investigate.yml
     materialize.yml
+    review.yml
     validate.yml
 .git-vibe/
   role-group/
@@ -270,6 +271,7 @@ write code.
 | Decompose a validated feature discussion | Add `git-vibe:decompose` after `gvi:validated` exists                             | Runs `decompose.yml` and posts a story-unit plan |
 | Approve investigated issue               | Add `git-vibe:approved` after `gvi:investigated` exists                           | Runs `develop.yml`                               |
 | Materialize feature discussion           | Add `git-vibe:approved` to the discussion after `gvi:decomposed` exists           | Runs `materialize.yml` and creates an issue      |
+| Review an existing PR                    | Add `git-vibe:review` to the pull request                                         | Runs `review.yml`                                |
 | Address PR feedback                      | Submit a trusted changes-requested review or comment `/git-vibe address-feedback` | Runs `address-feedback.yml`                      |
 
 If a comment command is accepted, GitVibe adds a rocket reaction or posts a
@@ -287,8 +289,9 @@ flowchart TD
   C --> D[GitVibe validates structured output]
   D --> E{Does this stage write code?}
   E -->|no| F[Post comment and labels]
-  E -->|yes| G[Commit to GitVibe branch and open PR]
-  G --> H[Human reviews and merges]
+  E -->|yes| G[Commit to issue branch or existing PR branch]
+  G --> H[Run PR review when a PR is available]
+  H --> I[Human reviews and merges]
 ```
 
 GitVibe is not a replacement for review. It is an automation helper that keeps
@@ -311,7 +314,8 @@ sequenceDiagram
   WF->>Issue: Post findings and readiness
   Maintainer->>Issue: Add git-vibe:approved
   App->>WF: Dispatch develop.yml
-  WF->>Issue: Implement, validate, review
+  WF->>Issue: Implement and validate
   WF->>PR: Create or update pull request
+  WF->>PR: Run PR review matrix
   Maintainer->>PR: Review and merge
 ```

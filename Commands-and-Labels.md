@@ -45,6 +45,7 @@ reaction fails, GitVibe posts a queued workflow comment instead.
 | `git-vibe:decompose`   | Validated Discussion  | Dispatches `decompose.yml` after `gvi:validated` exists                                                             |
 | `git-vibe:approved`    | Investigated issue    | Dispatches `develop.yml`                                                                                            |
 | `git-vibe:approved`    | Decomposed Discussion | Dispatches `materialize.yml` after `gvi:decomposed` exists                                                          |
+| `git-vibe:review`      | Pull request          | Dispatches `review.yml`, removes stale ready/blocked state, and marks the PR `gvi:reviewing`                        |
 
 For issues, `git-vibe:approved` is valid only after `gvi:investigated` exists.
 If approval is added too early, GitVibe removes the approval label and comments
@@ -64,11 +65,12 @@ with the required investigation step.
 | `gvi:decomposing`        | Validated Discussion decomposition is running                         |
 | `gvi:decomposed`         | Decomposition plan was posted and materialization approval is allowed |
 | `gvi:blocked`            | GitVibe needs more information or cannot proceed safely               |
+| `gvi:reviewing`          | Pull request review matrix is running                                 |
 | `gvi:in-progress`        | Implementation or feedback remediation is running                     |
 | `gvi:pr-opened`          | GitVibe opened or updated a pull request                              |
 | `gvi:pr-approved`        | Trusted reviewer approved a GitVibe PR                                |
 | `gvi:pr-merged`          | GitVibe PR was merged while source issue still needs closure state    |
-| `gvi:review-fix`         | Internal review-fix continuation marker                               |
+| `gvi:review-fix`         | Internal issue review-fix continuation marker                         |
 
 Maintainers should not add `gvi:` labels manually. GitVibe creates missing
 managed labels on app startup or the first webhook seen for a repository.
@@ -87,12 +89,18 @@ flowchart TD
   Validated -->|git-vibe:decompose| Decomposing[gvi:decomposing]
   Decomposing -->|plan posted| Decomposed[gvi:decomposed]
   Decomposed -->|git-vibe:approved| Materialize[materialize.yml]
-  InProgress -->|review passed| PROpen[gvi:pr-opened]
-  PROpen --> PRReady[PR gvi:ready-for-approval]
+  InProgress -->|create-pr completed| PROpen[Source issue gvi:pr-opened]
+  PROpen -->|auto review| PRReviewing[PR gvi:reviewing]
+  ReviewLabel[PR git-vibe:review] -->|review.yml| PRReviewing
+  PRReviewing -->|review passed| PRReady[PR gvi:ready-for-approval]
+  PRReviewing -->|changes required| PRBlocked[PR gvi:blocked]
   PRReady -->|trusted approval| PRApproved[gvi:pr-approved]
   PRReady -->|changes requested| PRInvestigating[PR gvi:investigating]
+  PRBlocked -->|address-feedback| PRInvestigating
   PRInvestigating -->|fixes required| PRProgress[PR gvi:in-progress]
+  PRInvestigating -->|no fixes needed| PRReady
   PRInvestigating -->|blocked| PRBlocked[PR gvi:blocked]
+  PRProgress -->|review starts| PRReviewing
 ```
 
 ## Unauthorized Label Handling

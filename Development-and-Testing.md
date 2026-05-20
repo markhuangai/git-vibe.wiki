@@ -131,7 +131,7 @@ The test suite covers:
 - Stage contracts and schema validation.
 - Context assembly.
 - Result comments and hidden markers.
-- Branch writes, PR creation, review-fix, and PR feedback loops.
+- Shared branch updates, PR creation, PR review, and PR feedback loops.
 - CLI adapter setup and auth preflight.
 - AI SDK logging, retries, output validation, and compaction.
 
