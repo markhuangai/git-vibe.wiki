@@ -47,6 +47,19 @@ The starter adds:
 The wrapper workflows are small repository-local entrypoints. They call
 reusable workflows from the pinned GitVibe release.
 
+To update existing GitVibe wrapper workflows after upgrading `git-vibe-setup`,
+run:
+
+```bash
+npx git-vibe-setup update
+```
+
+The update command rewrites only `.github/workflows/*.yml` GitVibe wrapper
+files from the latest package templates and pins them to the latest stable
+release. It does not update `.github/git-vibe.yml`, `.git-vibe`, secrets, or
+variables, and it refuses to overwrite workflow files that do not look like
+GitVibe wrappers.
+
 ## Fine-Grained PAT
 
 Create `GITVIBE_GITHUB_TOKEN` as a fine-grained personal access token:

@@ -62,6 +62,18 @@ and refuses to overwrite existing files.
 
 Read more: [Repository Settings](Repository-Settings#starter-files).
 
+To refresh existing GitVibe wrapper workflows after upgrading
+`git-vibe-setup`, run:
+
+```bash
+npx git-vibe-setup update
+```
+
+`update` rewrites only `.github/workflows/*.yml` GitVibe wrapper files and
+pins them to the latest stable GitVibe release. It does not change
+`.github/git-vibe.yml`, `.git-vibe`, secrets, or variables, and it refuses to
+overwrite same-named workflow files that do not look like GitVibe wrappers.
+
 ## 3. Configure `.github/git-vibe.yml`
 
 Open:
