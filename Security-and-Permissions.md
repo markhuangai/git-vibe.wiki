@@ -32,19 +32,26 @@ Rules:
 ## Fine-Grained PAT Permissions
 
 Create a fine-grained PAT scoped to the managed repository. Use the narrowest
-repository set possible.
+repository set possible:
 
-| Permission    | Access                      | Required for                                               |
-| ------------- | --------------------------- | ---------------------------------------------------------- |
-| Metadata      | Read                        | Repository lookup, collaborator checks, metadata           |
-| Variables     | Read                        | Reading repository variables such as `GITVIBE_BASE_BRANCH` |
-| Actions       | Read/write                  | Workflow dispatch, workflow run lookup, artifacts          |
-| Contents      | Read/write                  | Branches, commits, contents, releases, merges              |
-| Discussions   | Read/write                  | Discussions, comments, labels                              |
-| Issues        | Read/write                  | Issues, comments, assignees, labels, milestones            |
-| Pull requests | Read/write                  | Pull requests, comments, labels, merges                    |
-| Secrets       | Read/write only when needed | Updating `GITVIBE_AI_ENV_JSON` after Codex auth refresh    |
-| Workflows     | Read/write                  | Updating GitHub Actions workflow files                     |
+| Token setting       | Value                                              |
+| ------------------- | -------------------------------------------------- |
+| Resource owner      | The owner or organization that owns the repository |
+| Repository access   | Only selected repositories                         |
+| Selected repo       | The consumer repository GitVibe will manage        |
+| Account permissions | No access                                          |
+
+| Permission    | Access                  | Required for                                               |
+| ------------- | ----------------------- | ---------------------------------------------------------- |
+| Metadata      | Read                    | Repository lookup, collaborator checks, metadata           |
+| Variables     | Read                    | Reading repository variables such as `GITVIBE_BASE_BRANCH` |
+| Actions       | Read/write              | Workflow dispatch, workflow run lookup, artifacts          |
+| Contents      | Read/write              | Branches, commits, contents, releases, merges              |
+| Discussions   | Read/write              | Discussions, comments, labels                              |
+| Issues        | Read/write              | Issues, comments, assignees, labels, milestones            |
+| Pull requests | Read/write              | Pull requests, comments, labels, merges                    |
+| Workflows     | Read/write              | Updating GitHub Actions workflow files                     |
+| Secrets       | No access unless needed | Updating `GITVIBE_AI_ENV_JSON` after Codex auth refresh    |
 
 `Secrets` read/write is only needed when a `cli-codex` profile uses
 `auth_json.from_bundle`, because GitVibe writes refreshed Codex auth back to the

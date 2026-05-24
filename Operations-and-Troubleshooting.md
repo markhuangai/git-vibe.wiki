@@ -50,7 +50,7 @@ Compose reads:
 - `GITVIBE_DISCUSSION_CATEGORY`, default `Ideas`
 
 Runtime env details live in
-[Runtime Environment](Setup-Requirements#runtime-environment).
+[Runtime Environment](App-Server-Settings#runtime-environment).
 
 ## Deployment Workflow
 
@@ -83,15 +83,15 @@ flowchart TD
 
 | Symptom                             | Likely cause                                                              | Check                                                                                 |
 | ----------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `GITHUB_WEBHOOK_SECRET is required` | Runtime env missing                                                       | [Runtime Environment](Setup-Requirements#runtime-environment)                         |
+| `GITHUB_WEBHOOK_SECRET is required` | Runtime env missing                                                       | [Runtime Environment](App-Server-Settings#runtime-environment)                        |
 | `invalid GitHub signature`          | Webhook secret mismatch                                                   | GitHub webhook secret and app env                                                     |
 | Command returns 403                 | Actor is not `write`, `maintain`, or `admin`                              | [Trusted Actor Model](Security-and-Permissions#trusted-actor-model)                   |
 | Protected label removed             | Untrusted actor or invalid internal label                                 | [Protected Label Policy](Security-and-Permissions#protected-label-policy)             |
 | Approval label removed from issue   | Issue lacks `gvi:investigated`                                            | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                    |
 | Workflow dispatch fails             | PAT lacks Actions or workflow access                                      | [Fine-Grained PAT Permissions](Security-and-Permissions#fine-grained-pat-permissions) |
-| Feature issue conversion fails      | Discussions disabled, category missing, or token lacks Discussions access | [Repository Prerequisites](Setup-Requirements#repository-prerequisites)               |
+| Feature issue conversion fails      | Discussions disabled, category missing, or token lacks Discussions access | [Repository Features](Repository-Settings#repository-features)                        |
 | AI profile error                    | Missing stage profile or bundle key                                       | [Config Failure Modes](Configuration#config-failure-modes)                            |
-| CLI adapter install fails           | Runner lacks curl, pnpm/Corepack, npm path, or network                    | [Host Prerequisites](Setup-Requirements#host-prerequisites)                           |
+| CLI adapter install fails           | Runner lacks curl, pnpm/Corepack, npm path, or network                    | [Host Checklist](Setup-Requirements#host-checklist)                                   |
 | PR feedback blocks immediately      | PR head branch is from another repository                                 | [Security Boundaries](Security-and-Permissions#security-boundaries)                   |
 
 ## Workflow Debugging

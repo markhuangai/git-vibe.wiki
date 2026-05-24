@@ -1,177 +1,145 @@
 # Quick Start
 
-This page installs GitVibe into a consumer repository and connects it to the
-self-hosted GitVibe app server. It is written for first-time operators: the
-steps are the normal setup path, with short explanations and official install
-links included.
+This page is the setup path for a repository owner who wants to start using
+GitVibe. It avoids architecture details and points to deeper pages only when
+needed.
 
-## What You Are Building
+Use this page when you need to:
 
-GitVibe has two connected parts:
+- install the starter files with `git-vibe-setup`,
+- create the fine-grained GitHub token,
+- add required repository secrets and variables,
+- start the Docker app,
+- configure the GitHub webhook,
+- run the first GitVibe command or label.
 
-```mermaid
-flowchart LR
-  Student[You] --> Repo[Your GitHub repository]
-  Repo --> Config[.github/git-vibe.yml, wrapper workflows, and role files]
-  GitHub[GitHub] -->|webhook event| Server[GitVibe app server]
-  Server -->|starts workflow| Actions[GitHub Actions runner]
-  Actions -->|runs AI stage| AI[AI provider or CLI]
-  Actions -->|comments, labels, commits, PRs| Repo
-```
+For system design and internals, use the developer guides:
+[Architecture](Architecture), [AI and Stage Contracts](AI-and-Stage-Contracts),
+and [Development and Testing](Development-and-Testing).
 
-Plain-language terms:
+## 1. Confirm Requirements
 
-| Term               | Meaning                                                                         |
-| ------------------ | ------------------------------------------------------------------------------- |
-| Repository         | The GitHub project where issues, discussions, workflows, and pull requests live |
-| GitVibe app server | A small web server that listens for GitHub events                               |
-| Webhook            | GitHub calling your server when something happens                               |
-| Workflow           | A GitHub Actions automation file                                                |
-| Secret             | A private value stored in GitHub, such as a token or API key                    |
-| Variable           | Non-secret configuration, such as a branch name                                 |
-| PAT                | Personal access token; GitVibe uses it to call GitHub APIs                      |
-| Docker             | Runs the GitVibe app server in a container                                      |
+In the consumer repository:
 
-## Flow
+- Issues are enabled.
+- Discussions are enabled.
+- GitHub Actions are enabled.
+- You have admin access to create secrets and webhooks.
 
-```mermaid
-flowchart TD
-  A[1. Check requirements] --> B[2. Install consumer starter]
-  B --> C[3. Configure GitVibe]
-  C --> D[4. Add secrets and variables]
-  D --> E[5. Run app server]
-  E --> F[6. Create webhook]
-  F --> G[7. Use GitVibe]
-```
+On the app host:
 
-## 1. Check Requirements
+- Docker and Docker Compose are installed.
+- The app can be reached from a public HTTPS URL.
 
-Before installing starter files, confirm the repository and host meet
+For the full preflight checklist, see
 [Setup Requirements](Setup-Requirements).
 
-### Install Tools
+## 2. Install Starter Files
 
-Use the official docs for your operating system.
-
-| Tool              | Why you need it                                       | Install link                                                                                                |
-| ----------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Git               | Copy files, commit config, and work with repositories | [Set up Git - GitHub Docs](https://docs.github.com/en/get-started/git-basics/set-up-git)                    |
-| Docker Desktop    | Easiest Docker install for a personal computer        | [Docker Desktop docs](https://docs.docker.com/desktop/)                                                     |
-| Docker Engine     | Docker install path for Linux servers                 | [Docker Engine install docs](https://docs.docker.com/engine/install/)                                       |
-| Node.js           | Required when building or running GitVibe from source | [Download Node.js](https://nodejs.org/en/download)                                                          |
-| Corepack and pnpm | Package manager tooling for local source builds       | [Corepack README](https://github.com/nodejs/corepack) and [pnpm installation](https://pnpm.io/installation) |
-
-Check Docker:
-
-```bash
-docker --version
-docker compose version
-```
-
-Check Node:
-
-```bash
-node --version
-corepack --version
-```
-
-GitVibe expects Node `22` for local source builds. GitHub workflows install Node
-`22` and pnpm `10.33.3` automatically.
-
-### Check GitHub Repository Features
-
-In the repository where GitVibe will run:
-
-| Feature           | Where                                                                         | Official docs                                                                                                                                                                                                        |
-| ----------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Issues            | Repository `Settings` -> `General` -> `Features`                              | GitHub repository settings                                                                                                                                                                                           |
-| Discussions       | Repository `Settings` -> `General` -> `Features`                              | [Enable GitHub Discussions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/enabling-or-disabling-github-discussions-for-a-repository) |
-| Actions secrets   | Repository `Settings` -> `Secrets and variables` -> `Actions` -> `Secrets`    | [Using secrets in GitHub Actions](https://docs.github.com/en/actions/how-tos/security-for-github-actions/security-guides/using-secrets-in-github-actions)                                                            |
-| Actions variables | Repository `Settings` -> `Secrets and variables` -> `Actions` -> `Variables`  | [Store information in variables](https://docs.github.com/actions/learn-github-actions/environment-variables)                                                                                                         |
-| Webhooks          | Repository `Settings` -> `Webhooks`                                           | [About webhooks](https://docs.github.com/articles/creating-webhooks)                                                                                                                                                 |
-| Fine-grained PAT  | GitHub account `Settings` -> `Developer settings` -> `Personal access tokens` | [Managing personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)                                                               |
-
-You need admin access to configure webhooks and repository secrets. If you only
-have write access, ask the repository owner to complete those parts.
-
-## 2. Install The Consumer Starter
-
-Run this from the repository that should use GitVibe:
+Run this from the consumer repository root:
 
 ```bash
 npx --package=git-vibe-setup git-vibe-setup
 ```
 
-`git-vibe-setup` fetches the latest stable `markhuangai/git-vibe` release,
-copies the packaged consumer starter, pins reusable workflow refs to that
-release tag, and stops before writing if any target file already exists. It
-does not authenticate to GitHub, create commits, open pull requests, or write
-secrets and variables.
-
-The starter contains:
+The installer adds the files GitVibe needs:
 
 ```text
-.github/
-  git-vibe.yml
-  workflows/
-    address-feedback.yml
-    develop.yml
-    investigate.yml
-    materialize.yml
-    review.yml
-    validate.yml
-.git-vibe/
-  role-group/
-    correctness.md
-    maintainability.md
-    security.md
+.github/git-vibe.yml
+.github/workflows/address-feedback.yml
+.github/workflows/develop.yml
+.github/workflows/investigate.yml
+.github/workflows/materialize.yml
+.github/workflows/review.yml
+.github/workflows/validate.yml
+.git-vibe/role-group/correctness.md
+.git-vibe/role-group/maintainability.md
+.git-vibe/role-group/security.md
 ```
 
-The wrapper workflows call GitVibe's reusable workflows. The config file tells
-the runner which AI profiles, role groups, and validation commands to use.
+The installer pins reusable workflow refs to the latest stable GitVibe release
+and refuses to overwrite existing files.
 
-## 3. Configure GitVibe
+Read more: [Repository Settings](Repository-Settings#starter-files).
 
-Edit:
+## 3. Configure `.github/git-vibe.yml`
+
+Open:
 
 ```text
 .github/git-vibe.yml
 ```
 
-At minimum, configure:
+At minimum:
 
-- `ai.profiles` with at least one profile.
-- `ai.stages` so every stage names `profile` or `role_group`.
-- `.git-vibe/role-group/*.md` when a stage uses `role_group`.
-- `tests.commands` with the consumer repository validation commands.
+- configure one `ai.profiles` entry,
+- route each `ai.stages` entry to a `profile` or `role_group`,
+- set `tests.commands` to the repository's validation commands,
+- adjust `.git-vibe/role-group/*.md` if you use role groups.
 
-For a first setup, use one AI profile for every stage and role group. The
-profile says:
+Read more: [Configuration](Configuration).
 
-- which adapter to use,
-- which model to call,
-- where to find the API key in `GITVIBE_AI_ENV_JSON`,
-- which stages use the profile.
+## 4. Create The Fine-Grained Token
 
-Use [Configuration](Configuration) as the canonical reference. That page also
-explains which example keys are implemented today and which are planned config
-shape.
-
-## 4. Add Secrets And Variables
-
-Create repository or organization secrets in GitHub:
+Create `GITVIBE_GITHUB_TOKEN` as a fine-grained personal access token:
 
 ```text
-Repository Settings -> Secrets and variables -> Actions -> Secrets
+GitHub account Settings
+-> Developer settings
+-> Personal access tokens
+-> Fine-grained tokens
+-> Generate new token
 ```
 
-| Secret                 | What to put there                                                                                                          |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `GITVIBE_GITHUB_TOKEN` | Fine-grained PAT with the permissions in [Security and Permissions](Security-and-Permissions#fine-grained-pat-permissions) |
-| `GITVIBE_AI_ENV_JSON`  | JSON object containing AI provider keys, endpoint values, and optional CLI auth                                            |
-| `WEBHOOK_SECRET`       | A long random string shared between GitHub webhook settings and the app server                                             |
+Token settings:
 
-Example `GITVIBE_AI_ENV_JSON`:
+| Setting             | Value                                              |
+| ------------------- | -------------------------------------------------- |
+| Resource owner      | The owner or organization that owns the repository |
+| Repository access   | Only selected repositories                         |
+| Selected repo       | The consumer repository GitVibe will manage        |
+| Account permissions | No access                                          |
+
+Repository permissions:
+
+| Permission    | Access                  |
+| ------------- | ----------------------- |
+| Metadata      | Read                    |
+| Variables     | Read                    |
+| Actions       | Read/write              |
+| Contents      | Read/write              |
+| Discussions   | Read/write              |
+| Issues        | Read/write              |
+| Pull requests | Read/write              |
+| Workflows     | Read/write              |
+| Secrets       | No access unless needed |
+
+`Secrets` read/write is only needed when a `cli-codex` profile uses
+`auth_json.from_bundle`.
+
+Read more:
+[Fine-Grained PAT Permissions](Security-and-Permissions#fine-grained-pat-permissions).
+
+## 5. Add Repository Secrets And Variables
+
+Create repository or organization secrets:
+
+```text
+Repository Settings
+-> Secrets and variables
+-> Actions
+-> Secrets
+```
+
+Required secrets:
+
+| Secret                 | Value                                                                     |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `GITVIBE_GITHUB_TOKEN` | Fine-grained PAT from the previous section                                |
+| `GITVIBE_AI_ENV_JSON`  | JSON object with AI provider keys, endpoint values, and optional CLI auth |
+| `WEBHOOK_SECRET`       | Shared webhook secret if you deploy the app from GitHub's deploy workflow |
+
+Minimal `GITVIBE_AI_ENV_JSON`:
 
 ```json
 {
@@ -180,37 +148,44 @@ Example `GITVIBE_AI_ENV_JSON`:
 }
 ```
 
-Every value in `GITVIBE_AI_ENV_JSON` must be a string. Do not commit this JSON
-into the repository.
-
-Create optional repository variables in:
+Optional repository variables:
 
 ```text
-Repository Settings -> Secrets and variables -> Actions -> Variables
+Repository Settings
+-> Secrets and variables
+-> Actions
+-> Variables
 ```
 
-| Variable                      | When to use it                                        |
-| ----------------------------- | ----------------------------------------------------- |
-| `GITVIBE_BASE_BRANCH`         | Use a branch other than the repository default branch |
-| `GITVIBE_DISCUSSION_CATEGORY` | Use a Discussion category other than `Ideas`          |
-| `GITVIBE_AI_MODEL`            | Override the model used by the AI smoke test          |
+| Variable                      | Value                                                         |
+| ----------------------------- | ------------------------------------------------------------- |
+| `GITVIBE_BASE_BRANCH`         | Base branch for workflow dispatch and implementation branches |
+| `GITVIBE_DISCUSSION_CATEGORY` | Discussion category, default `Ideas`                          |
+| `GITVIBE_AI_MODEL`            | Optional AI smoke-test model override                         |
 
-Variables are not secret. Do not put tokens or API keys in variables.
+Read more: [Repository Settings](Repository-Settings).
 
-## 5. Run The App Server
+## 6. Start The Docker App
 
-The app server receives webhooks from GitHub. Docker Compose is the simplest
-path when you are learning or testing.
+On the host that will receive GitHub webhooks, run the GitVibe app container.
 
-Run Docker Compose from the GitVibe project directory:
+Example `.env`:
+
+```env
+GITHUB_REPOSITORY=owner/repo
+GITHUB_WEBHOOK_SECRET=replace-with-webhook-secret
+GITVIBE_GITHUB_TOKEN=replace-with-token
+GITVIBE_DISCUSSION_CATEGORY=Ideas
+GITVIBE_IMAGE=ghcr.io/markhuangai/git-vibe:v3.0.1
+```
+
+Start or recreate the app:
 
 ```bash
-GITHUB_WEBHOOK_SECRET=replace-with-your-webhook-secret \
-GITVIBE_GITHUB_TOKEN=replace-with-your-token \
-docker compose up -d
+docker compose up -d --force-recreate
 ```
 
-Check that the server is alive:
+Check local health:
 
 ```bash
 curl http://localhost:3000/health
@@ -222,98 +197,64 @@ Expected response:
 { "ok": true }
 ```
 
-Local source run from the GitVibe project directory:
+Check public health after configuring your reverse proxy, tunnel, or load
+balancer:
 
 ```bash
-corepack pnpm build:app
-GITHUB_WEBHOOK_SECRET=replace-with-your-webhook-secret \
-GITVIBE_GITHUB_TOKEN=replace-with-your-token \
-corepack pnpm start
+curl https://your-public-gitvibe-url/health
 ```
 
-If you run this on your laptop, GitHub cannot reach `localhost` directly. The
-webhook needs a public HTTPS URL, such as a deployed server or a tunnel. Webhook
-mode is the implemented production path; relay and polling modes are planned
-config shape in GitVibe.
+Read more: [App Server Settings](App-Server-Settings#docker-compose).
 
-Runtime variables are documented in
-[Runtime Environment](Setup-Requirements#runtime-environment).
+## 7. Configure The GitHub Webhook
 
-## 6. Create The Repository Webhook
-
-In the consumer repository, create a webhook:
+In the consumer repository:
 
 ```text
-Repository Settings -> Webhooks -> Add webhook
+Repository Settings
+-> Webhooks
+-> Add webhook
 ```
 
-| Field            | Value                                                              |
-| ---------------- | ------------------------------------------------------------------ |
-| Payload URL      | `https://your-public-gitvibe-url/webhooks`                         |
-| Content type     | `application/json`                                                 |
-| Secret           | Same value as `GITHUB_WEBHOOK_SECRET` or deployed `WEBHOOK_SECRET` |
-| SSL verification | Enabled                                                            |
+Webhook fields:
 
-Select the events listed in
-[Webhook Events](Setup-Requirements#webhook-events). Do not use "Send me
-everything".
+| Field            | Value                                                   |
+| ---------------- | ------------------------------------------------------- |
+| Payload URL      | `https://your-public-gitvibe-url/webhooks`              |
+| Content type     | `application/json`                                      |
+| Secret           | Same value as the running app's `GITHUB_WEBHOOK_SECRET` |
+| SSL verification | Enabled                                                 |
 
-## 7. Use GitVibe
+Select these events:
 
-Start with investigation, validation, or materialization because those do not
-write code.
+```text
+Issues
+Issue comments
+Sub-issues
+Discussions
+Discussion comments
+Pull requests
+Pull request reviews
+```
 
-| Task                           | Human action                                                                      | Result                                      |
-| ------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------- |
-| Investigate a bug issue        | Add `git-vibe:investigate` or comment `/git-vibe investigate`                     | Runs `investigate.yml` and posts findings   |
-| Validate issue or discussion   | Add `git-vibe:validate`                                                           | Runs `validate.yml`                         |
-| Materialize feature discussion | Add `git-vibe:approved` or comment `/git-vibe materialize` after `gvi:validated`  | Runs `materialize.yml` and creates issue(s) |
-| Approve investigated issue     | Add `git-vibe:approved` after `gvi:investigated` exists                           | Runs `develop.yml`                          |
-| Review an existing PR          | Add `git-vibe:review` to the pull request                                         | Runs `review.yml`                           |
-| Address PR feedback            | Submit a trusted changes-requested review or comment `/git-vibe address-feedback` | Runs `address-feedback.yml`                 |
+Do not select "Send me everything".
 
-If a comment command is accepted, GitVibe adds a rocket reaction or posts a
-queued workflow comment.
+After saving the webhook, GitHub sends a `ping` event. A healthy delivery should
+return `202`.
+
+Read more: [Webhook Events](App-Server-Settings#webhook-events) and
+[Signature Troubleshooting](App-Server-Settings#signature-troubleshooting).
+
+## 8. Run The First GitVibe Action
+
+Start with a read-only or planning-oriented action:
+
+| Task                           | Human action                                                                      | Result                          |
+| ------------------------------ | --------------------------------------------------------------------------------- | ------------------------------- |
+| Investigate a bug issue        | Add `git-vibe:investigate` or comment `/git-vibe investigate`                     | Posts findings                  |
+| Validate issue or discussion   | Add `git-vibe:validate`                                                           | Posts validation result         |
+| Materialize feature discussion | After `gvi:validated`, add `git-vibe:approved` or comment `/git-vibe materialize` | Creates implementation issue(s) |
+| Review an existing PR          | Add `git-vibe:review` to the pull request                                         | Runs review matrix              |
 
 Command and label details live in
 [Commands and Labels](Commands-and-Labels).
-
-## Mental Model
-
-```mermaid
-flowchart TD
-  A[Human writes issue or discussion] --> B[Trusted maintainer asks GitVibe to analyze]
-  B --> C[GitVibe runs an AI stage]
-  C --> D[GitVibe validates structured output]
-  D --> E{Does this stage write code?}
-  E -->|no| F[Post comment and labels]
-  E -->|yes| G[Commit to issue branch or existing PR branch]
-  G --> H[Run PR review when a PR is available]
-  H --> I[Human reviews and merges]
-```
-
-GitVibe is not a replacement for review. It is an automation helper that keeps
-approval, labels, pull requests, and merge decisions in GitHub.
-
-## First Bug Fix Path
-
-```mermaid
-sequenceDiagram
-  participant Reporter
-  participant Issue
-  participant Maintainer
-  participant App as GitVibe app
-  participant WF as GitVibe workflows
-  participant PR
-
-  Reporter->>Issue: Open bug report
-  Maintainer->>Issue: Add git-vibe:investigate
-  App->>WF: Dispatch investigate.yml
-  WF->>Issue: Post findings and readiness
-  Maintainer->>Issue: Add git-vibe:approved
-  App->>WF: Dispatch develop.yml
-  WF->>Issue: Implement and validate
-  WF->>PR: Create or update pull request
-  WF->>PR: Run PR review matrix
-  Maintainer->>PR: Review and merge
-```

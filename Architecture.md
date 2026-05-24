@@ -85,7 +85,7 @@ Other routes return `404`.
 | PR state tracking    | Marks trusted approvals and merged GitVibe PRs                                                  |
 
 App runtime values are listed in
-[Runtime Environment](Setup-Requirements#runtime-environment).
+[Runtime Environment](App-Server-Settings#runtime-environment).
 
 ## Runner Responsibilities
 
