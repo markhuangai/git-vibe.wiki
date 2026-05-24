@@ -26,7 +26,7 @@ default category is `Ideas`.
 Install the packaged consumer starter from the consumer repository root:
 
 ```bash
-npx --package=git-vibe-setup git-vibe-setup
+npx git-vibe-setup setup
 ```
 
 The starter adds:

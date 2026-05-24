@@ -39,7 +39,7 @@ For the full preflight checklist, see
 Run this from the consumer repository root:
 
 ```bash
-npx --package=git-vibe-setup git-vibe-setup
+npx git-vibe-setup setup
 ```
 
 The installer adds the files GitVibe needs:

@@ -46,7 +46,7 @@ flowchart LR
 | Discussions enabled                         | Repository `Settings -> General -> Features`                           |
 | Discussion category exists, default `Ideas` | Repository `Discussions` settings                                      |
 | Actions enabled                             | Repository `Settings -> Actions`                                       |
-| Starter files installed                     | `npx --package=git-vibe-setup git-vibe-setup`                          |
+| Starter files installed                     | `npx git-vibe-setup setup`                                             |
 | Fine-grained PAT created                    | GitHub account personal access token settings                          |
 | Repository secrets created                  | Repository `Settings -> Secrets and variables -> Actions -> Secrets`   |
 | Optional repository variables created       | Repository `Settings -> Secrets and variables -> Actions -> Variables` |
