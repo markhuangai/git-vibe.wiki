@@ -73,16 +73,16 @@ Other routes return `404`.
 
 ## App Responsibilities
 
-| Area                 | Behavior                                                                                                              |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Webhook verification | Verifies GitHub `x-hub-signature-256`                                                                                 |
-| Label bootstrap      | Creates managed `git-vibe:*` and `gvi:*` labels                                                                       |
-| Actor authorization  | Accepts trusted actors with `write`, `maintain`, or `admin` repository permission                                     |
-| Feature issue intake | Converts feature issue forms into linked Discussions when possible                                                    |
-| Command dispatch     | Handles `/git-vibe investigate` and `/git-vibe address-feedback`                                                      |
-| Label dispatch       | Handles `git-vibe:investigate`, `git-vibe:validate`, `git-vibe:decompose`, `git-vibe:approved`, and `git-vibe:review` |
-| PR feedback dispatch | Handles trusted `changes_requested` reviews                                                                           |
-| PR state tracking    | Marks trusted approvals and merged GitVibe PRs                                                                        |
+| Area                 | Behavior                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| Webhook verification | Verifies GitHub `x-hub-signature-256`                                                           |
+| Label bootstrap      | Creates managed `git-vibe:*` and `gvi:*` labels                                                 |
+| Actor authorization  | Accepts trusted actors with `write`, `maintain`, or `admin` repository permission               |
+| Feature issue intake | Converts feature issue forms into linked Discussions when possible                              |
+| Command dispatch     | Handles `/git-vibe investigate`, `/git-vibe materialize`, and `/git-vibe address-feedback`      |
+| Label dispatch       | Handles `git-vibe:investigate`, `git-vibe:validate`, `git-vibe:approved`, and `git-vibe:review` |
+| PR feedback dispatch | Handles trusted `changes_requested` reviews                                                     |
+| PR state tracking    | Marks trusted approvals and merged GitVibe PRs                                                  |
 
 App runtime values are listed in
 [Runtime Environment](Setup-Requirements#runtime-environment).

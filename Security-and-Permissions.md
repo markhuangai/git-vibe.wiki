@@ -34,17 +34,17 @@ Rules:
 Create a fine-grained PAT scoped to the managed repository. Use the narrowest
 repository set possible.
 
-| Permission | Access | Required for |
-| --- | --- | --- |
-| Metadata | Read | Repository lookup, collaborator checks, metadata |
-| Variables | Read | Reading repository variables such as `GITVIBE_BASE_BRANCH` |
-| Actions | Read/write | Workflow dispatch, workflow run lookup, artifacts |
-| Contents | Read/write | Branches, commits, contents, releases, merges |
-| Discussions | Read/write | Discussions, comments, labels |
-| Issues | Read/write | Issues, comments, assignees, labels, milestones |
-| Pull requests | Read/write | Pull requests, comments, labels, merges |
-| Secrets | Read/write only when needed | Updating `GITVIBE_AI_ENV_JSON` after Codex auth refresh |
-| Workflows | Read/write | Updating GitHub Actions workflow files |
+| Permission    | Access                      | Required for                                               |
+| ------------- | --------------------------- | ---------------------------------------------------------- |
+| Metadata      | Read                        | Repository lookup, collaborator checks, metadata           |
+| Variables     | Read                        | Reading repository variables such as `GITVIBE_BASE_BRANCH` |
+| Actions       | Read/write                  | Workflow dispatch, workflow run lookup, artifacts          |
+| Contents      | Read/write                  | Branches, commits, contents, releases, merges              |
+| Discussions   | Read/write                  | Discussions, comments, labels                              |
+| Issues        | Read/write                  | Issues, comments, assignees, labels, milestones            |
+| Pull requests | Read/write                  | Pull requests, comments, labels, merges                    |
+| Secrets       | Read/write only when needed | Updating `GITVIBE_AI_ENV_JSON` after Codex auth refresh    |
+| Workflows     | Read/write                  | Updating GitHub Actions workflow files                     |
 
 `Secrets` read/write is only needed when a `cli-codex` profile uses
 `auth_json.from_bundle`, because GitVibe writes refreshed Codex auth back to the
@@ -52,12 +52,12 @@ repository secret.
 
 ## Token Placement
 
-| Token or secret | Store in | Never store in |
-| --- | --- | --- |
-| `GITVIBE_GITHUB_TOKEN` | Repository or organization secret, app runtime env | `.github/git-vibe.yml`, issue comments, logs |
-| `GITVIBE_AI_ENV_JSON` | Repository or organization secret | Repository files |
-| `GITHUB_WEBHOOK_SECRET` | App runtime env | Repository files |
-| `WEBHOOK_SECRET` | Repository secret for app deploy workflow | Repository files |
+| Token or secret         | Store in                                           | Never store in                               |
+| ----------------------- | -------------------------------------------------- | -------------------------------------------- |
+| `GITVIBE_GITHUB_TOKEN`  | Repository or organization secret, app runtime env | `.github/git-vibe.yml`, issue comments, logs |
+| `GITVIBE_AI_ENV_JSON`   | Repository or organization secret                  | Repository files                             |
+| `GITHUB_WEBHOOK_SECRET` | App runtime env                                    | Repository files                             |
+| `WEBHOOK_SECRET`        | Repository secret for app deploy workflow          | Repository files                             |
 
 Runner logging redacts values from `GITVIBE_AI_ENV_JSON` and sensitive
 environment variable names. Do not rely on redaction as a substitute for narrow

@@ -67,8 +67,6 @@ ai:
       role_group: review_gate
     validate:
       role_group: review_gate
-    decompose:
-      profile: local_proxy
     materialize:
       profile: local_proxy
     implement:
@@ -204,8 +202,7 @@ Routing rules:
 | `tools: [...]`                | Restrict tools to a subset allowed by the stage definition     |
 
 A stage cannot define both `profile` and `role_group`. `role_group` is allowed
-only for read-only stages: `investigate`, `validate`, `decompose`, and
-`review-matrix`.
+only for read-only stages: `investigate`, `validate`, and `review-matrix`.
 
 Default stage targets, schemas, tools, and next states are in
 [Stage Reference](AI-and-Stage-Contracts#stage-reference).

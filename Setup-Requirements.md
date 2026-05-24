@@ -166,5 +166,5 @@ flowchart TD
   D --> E[Start app server]
   E --> F[Create repository webhook]
   F --> G[Run AI smoke test if needed]
-  G --> H[Trigger investigation, validation, or decomposition]
+  G --> H[Trigger investigation, validation, or materialization]
 ```

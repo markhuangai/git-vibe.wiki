@@ -24,21 +24,19 @@ configured.
 
 ## Stage Reference
 
-| Stage                 | Target                           | Prompt dir            | Schema                   | Default tools                                                         | Next states                                                                                                              |
-| --------------------- | -------------------------------- | --------------------- | ------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `investigate`         | Issue or PR feedback mode        | `investigate`         | `investigate.v1`         | `read`, `grep`, `glob`, `diff`, `web-fetch`, `web-search`             | `ready-for-implementation`, `needs-info`, `blocked`, PR feedback states                                                  |
-| `validate`            | Issue or Discussion              | `validate`            | `validate.v1`            | `read`, `grep`, `glob`, `web-fetch`, `web-search`                     | Issue: `ready-for-implementation`, `needs-info`, `blocked`; Discussion: ready for decomposition, `needs-info`, `blocked` |
-| `decompose`           | Discussion                       | `decompose`           | `decompose.v1`           | `read`, `grep`, `glob`                                                | `ready-for-materialization`, `needs-info`, `blocked`                                                                     |
-| `materialize`         | Discussion                       | `materialize`         | `materialize.v1`         | `read`, `grep`, `glob`                                                | `implementation-issue-ready`, `blocked`                                                                                  |
-| `implement`           | Issue                            | `implement`           | `implement.v1`           | `read`, `grep`, `glob`, `edit`, `write`, `multi-edit`, `bash`, `diff` | `changes-ready-for-commit`, `blocked`                                                                                    |
-| `review-matrix`       | Pull request, or issue follow-up | `review-matrix`       | `review-matrix.v1`       | `read`, `grep`, `glob`, `diff`                                        | `review-passed`, `changes-required`, `blocked`                                                                           |
-| `create-pr`           | Issue                            | `create-pr`           | `create-pr.v1`           | `read`, `grep`, `glob`, `diff`                                        | `pr-draft-ready`, `blocked`                                                                                              |
-| `address-pr-feedback` | Pull request                     | `address-pr-feedback` | `address-pr-feedback.v1` | `read`, `grep`, `glob`, `edit`, `write`, `multi-edit`, `bash`, `diff` | `feedback-addressed`, `blocked`                                                                                          |
+| Stage                 | Target                           | Prompt dir            | Schema                   | Default tools                                                         | Next states                                                                                                                |
+| --------------------- | -------------------------------- | --------------------- | ------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `investigate`         | Issue or PR feedback mode        | `investigate`         | `investigate.v1`         | `read`, `grep`, `glob`, `diff`, `web-fetch`, `web-search`             | `ready-for-implementation`, `needs-info`, `blocked`, PR feedback states                                                    |
+| `validate`            | Issue or Discussion              | `validate`            | `validate.v1`            | `read`, `grep`, `glob`, `web-fetch`, `web-search`                     | Issue: `ready-for-implementation`, `needs-info`, `blocked`; Discussion: ready for materialization, `needs-info`, `blocked` |
+| `materialize`         | Discussion                       | `materialize`         | `materialize.v2`         | `read`, `grep`, `glob`                                                | `implementation-issue-ready`, `blocked`                                                                                    |
+| `implement`           | Issue                            | `implement`           | `implement.v1`           | `read`, `grep`, `glob`, `edit`, `write`, `multi-edit`, `bash`, `diff` | `changes-ready-for-commit`, `blocked`                                                                                      |
+| `review-matrix`       | Pull request, or issue follow-up | `review-matrix`       | `review-matrix.v1`       | `read`, `grep`, `glob`, `diff`                                        | `review-passed`, `changes-required`, `blocked`                                                                             |
+| `create-pr`           | Issue                            | `create-pr`           | `create-pr.v1`           | `read`, `grep`, `glob`, `diff`                                        | `pr-draft-ready`, `blocked`                                                                                                |
+| `address-pr-feedback` | Pull request                     | `address-pr-feedback` | `address-pr-feedback.v1` | `read`, `grep`, `glob`, `edit`, `write`, `multi-edit`, `bash`, `diff` | `feedback-addressed`, `blocked`                                                                                            |
 
 Stage routing is configured in [Stage Routing](Configuration#stage-routing).
-Read-only stages `investigate`, `validate`, `decompose`, and `review-matrix`
-may run as role-group matrix jobs before a finalizer synthesizes one schema
-result.
+Read-only stages `investigate`, `validate`, and `review-matrix` may run as
+role-group matrix jobs before a finalizer synthesizes one schema result.
 
 Implementation and PR feedback remediation share deterministic branch-update
 mechanics for validation, commit, and push. `implement` targets the deterministic

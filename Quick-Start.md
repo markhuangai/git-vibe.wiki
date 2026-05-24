@@ -115,7 +115,6 @@ The starter contains:
   git-vibe.yml
   workflows/
     address-feedback.yml
-    decompose.yml
     develop.yml
     investigate.yml
     materialize.yml
@@ -261,18 +260,17 @@ everything".
 
 ## 7. Use GitVibe
 
-Start with investigation, validation, or decomposition because those do not
+Start with investigation, validation, or materialization because those do not
 write code.
 
-| Task                                     | Human action                                                                      | Result                                           |
-| ---------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Investigate a bug issue                  | Add `git-vibe:investigate` or comment `/git-vibe investigate`                     | Runs `investigate.yml` and posts findings        |
-| Validate issue or discussion             | Add `git-vibe:validate`                                                           | Runs `validate.yml`                              |
-| Decompose a validated feature discussion | Add `git-vibe:decompose` after `gvi:validated` exists                             | Runs `decompose.yml` and posts a story-unit plan |
-| Approve investigated issue               | Add `git-vibe:approved` after `gvi:investigated` exists                           | Runs `develop.yml`                               |
-| Materialize feature discussion           | Add `git-vibe:approved` to the discussion after `gvi:decomposed` exists           | Runs `materialize.yml` and creates an issue      |
-| Review an existing PR                    | Add `git-vibe:review` to the pull request                                         | Runs `review.yml`                                |
-| Address PR feedback                      | Submit a trusted changes-requested review or comment `/git-vibe address-feedback` | Runs `address-feedback.yml`                      |
+| Task                           | Human action                                                                      | Result                                      |
+| ------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------- |
+| Investigate a bug issue        | Add `git-vibe:investigate` or comment `/git-vibe investigate`                     | Runs `investigate.yml` and posts findings   |
+| Validate issue or discussion   | Add `git-vibe:validate`                                                           | Runs `validate.yml`                         |
+| Materialize feature discussion | Add `git-vibe:approved` or comment `/git-vibe materialize` after `gvi:validated`  | Runs `materialize.yml` and creates issue(s) |
+| Approve investigated issue     | Add `git-vibe:approved` after `gvi:investigated` exists                           | Runs `develop.yml`                          |
+| Review an existing PR          | Add `git-vibe:review` to the pull request                                         | Runs `review.yml`                           |
+| Address PR feedback            | Submit a trusted changes-requested review or comment `/git-vibe address-feedback` | Runs `address-feedback.yml`                 |
 
 If a comment command is accepted, GitVibe adds a rocket reaction or posts a
 queued workflow comment.
