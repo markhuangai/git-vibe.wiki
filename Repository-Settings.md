@@ -23,7 +23,7 @@ default category is `Ideas`.
 
 ## Starter Files
 
-Install the packaged consumer starter from the consumer repository root:
+Install the consumer starter from the consumer repository root:
 
 ```bash
 npx git-vibe-setup setup
@@ -44,8 +44,9 @@ The starter adds:
 .git-vibe/role-group/security.md
 ```
 
-The wrapper workflows are small repository-local entrypoints. They call
-reusable workflows from the pinned GitVibe release.
+`git-vibe-setup` fetches `examples/consumer` from the selected GitVibe release.
+The wrapper workflows are small repository-local entrypoints. They call reusable
+workflows from the pinned GitVibe release.
 
 To update existing GitVibe wrapper workflows after upgrading `git-vibe-setup`,
 run:
@@ -54,11 +55,41 @@ run:
 npx git-vibe-setup update
 ```
 
-The update command rewrites only `.github/workflows/*.yml` GitVibe wrapper
-files from the latest package templates and pins them to the latest stable
-release. It does not update `.github/git-vibe.yml`, `.git-vibe`, secrets, or
-variables, and it refuses to overwrite workflow files that do not look like
-GitVibe wrappers.
+The update command fetches `examples/consumer` from the latest stable GitVibe
+release, rewrites only `.github/workflows/*.yml` GitVibe wrapper files, and pins
+them to that release. It does not update `.github/git-vibe.yml`, `.git-vibe`,
+secrets, or variables, and it refuses to overwrite workflow files that do not
+look like GitVibe wrappers.
+
+For prerelease testing, use a `git-vibe-setup` version that supports release
+selection and pin the exact GitVibe release tag:
+
+```bash
+npx git-vibe-setup@<setup-version> update --release <git-vibe-release-tag>
+```
+
+For example, after publishing matching prereleases:
+
+```bash
+npx git-vibe-setup@3.0.4-rc.1 update --release v3.0.4-rc.1
+```
+
+The exact tag may be a prerelease tag. Consumer wrapper workflows can call
+prerelease reusable workflows as long as that Git tag exists and contains the
+reusable workflow files:
+
+```yaml
+jobs:
+  validate:
+    uses: markhuangai/git-vibe/.github/workflows/validate.yml@v3.0.4-rc.1
+```
+
+Use automatic prerelease lookup only when you explicitly want the latest
+non-draft prerelease to be eligible:
+
+```bash
+npx git-vibe-setup@<setup-version> update --include-prereleases
+```
 
 ## Fine-Grained PAT
 

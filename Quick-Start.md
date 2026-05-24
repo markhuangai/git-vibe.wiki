@@ -57,8 +57,9 @@ The installer adds the files GitVibe needs:
 .git-vibe/role-group/security.md
 ```
 
-The installer pins reusable workflow refs to the latest stable GitVibe release
-and refuses to overwrite existing files.
+The installer fetches `examples/consumer` from the latest stable GitVibe
+release, pins reusable workflow refs to that release, and refuses to overwrite
+existing files.
 
 Read more: [Repository Settings](Repository-Settings#starter-files).
 
@@ -73,6 +74,26 @@ npx git-vibe-setup update
 pins them to the latest stable GitVibe release. It does not change
 `.github/git-vibe.yml`, `.git-vibe`, secrets, or variables, and it refuses to
 overwrite same-named workflow files that do not look like GitVibe wrappers.
+
+For prerelease testing, use a `git-vibe-setup` version that supports release
+selection and pin an exact GitVibe release tag:
+
+```bash
+npx git-vibe-setup@<setup-version> update --release <git-vibe-release-tag>
+```
+
+For example, after publishing matching prereleases:
+
+```bash
+npx git-vibe-setup@3.0.4-rc.1 update --release v3.0.4-rc.1
+```
+
+Use `--include-prereleases` only when automatic latest-release lookup should be
+allowed to choose prereleases:
+
+```bash
+npx git-vibe-setup@<setup-version> update --include-prereleases
+```
 
 ## 3. Configure `.github/git-vibe.yml`
 

@@ -40,17 +40,18 @@ flowchart LR
 
 ## Repository Checklist
 
-| Requirement                                 | Where to configure                                                     |
-| ------------------------------------------- | ---------------------------------------------------------------------- |
-| Issues enabled                              | Repository `Settings -> General -> Features`                           |
-| Discussions enabled                         | Repository `Settings -> General -> Features`                           |
-| Discussion category exists, default `Ideas` | Repository `Discussions` settings                                      |
-| Actions enabled                             | Repository `Settings -> Actions`                                       |
-| Starter files installed                     | `npx git-vibe-setup setup`                                             |
-| Existing workflow wrappers updated          | `npx git-vibe-setup update`                                            |
-| Fine-grained PAT created                    | GitHub account personal access token settings                          |
-| Repository secrets created                  | Repository `Settings -> Secrets and variables -> Actions -> Secrets`   |
-| Optional repository variables created       | Repository `Settings -> Secrets and variables -> Actions -> Variables` |
+| Requirement                                 | Where to configure                                                           |
+| ------------------------------------------- | ---------------------------------------------------------------------------- |
+| Issues enabled                              | Repository `Settings -> General -> Features`                                 |
+| Discussions enabled                         | Repository `Settings -> General -> Features`                                 |
+| Discussion category exists, default `Ideas` | Repository `Discussions` settings                                            |
+| Actions enabled                             | Repository `Settings -> Actions`                                             |
+| Starter files installed                     | `npx git-vibe-setup setup`                                                   |
+| Existing workflow wrappers updated          | `npx git-vibe-setup update`                                                  |
+| Optional prerelease wrapper test            | `npx git-vibe-setup@<setup-version> update --release <git-vibe-release-tag>` |
+| Fine-grained PAT created                    | GitHub account personal access token settings                                |
+| Repository secrets created                  | Repository `Settings -> Secrets and variables -> Actions -> Secrets`         |
+| Optional repository variables created       | Repository `Settings -> Secrets and variables -> Actions -> Variables`       |
 
 Exact token and secret settings live in
 [Repository Settings](Repository-Settings).

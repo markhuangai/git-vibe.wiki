@@ -105,16 +105,16 @@ All smoke paths read `GITVIBE_AI_ENV_JSON`. Bundle details are in
 
 ## Source Change Boundaries
 
-| Change area               | Expected runtime impact                            |
-| ------------------------- | -------------------------------------------------- |
-| `src/app`                 | App server image behavior                          |
-| `src/shared`              | App and runner behavior                            |
-| `src/runner`              | Reusable workflow/action behavior                  |
-| `prompts`                 | AI stage behavior                                  |
-| `schemas/stages`          | Stage output contract behavior                     |
-| `.github/workflows`       | Reusable workflow behavior                         |
-| `examples/consumer`       | Starter consumer repository behavior               |
-| `packages/git-vibe-setup` | Published setup CLI and packaged starter templates |
+| Change area               | Expected runtime impact                                 |
+| ------------------------- | ------------------------------------------------------- |
+| `src/app`                 | App server image behavior                               |
+| `src/shared`              | App and runner behavior                                 |
+| `src/runner`              | Reusable workflow/action behavior                       |
+| `prompts`                 | AI stage behavior                                       |
+| `schemas/stages`          | Stage output contract behavior                          |
+| `.github/workflows`       | Reusable workflow behavior                              |
+| `examples/consumer`       | Canonical starter consumer repository behavior          |
+| `packages/git-vibe-setup` | Published setup CLI and release-fetched starter updates |
 
 Runner-only changes should not require app deployment unless they also touch
 shared code, app code, package metadata, Docker/deploy files, or deployment
