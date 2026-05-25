@@ -28,6 +28,8 @@ Rules:
 - GitVibe can open or update PRs, but does not approve or merge its own PRs.
 - PR feedback writes are blocked when the PR head branch is in another
   repository.
+- Web safety rules are prompt guidance, not a hard network boundary. Use runner
+  or network egress controls for strict web isolation.
 
 ## Fine-Grained PAT Permissions
 
@@ -99,6 +101,10 @@ permission prompts bypassed. Use them only on dedicated runners with:
 - No unnecessary host mounts.
 - No unrelated secrets.
 - Controlled network and filesystem access appropriate for the repository.
+
+GitVibe prompts CLI adapters to treat web access as read-only research and avoid
+forms, uploads, state-changing requests, and suspicious downloads. That prompt is
+not a substitute for runner-level egress controls.
 
 Use `ai-sdk-agentool` profiles for hosted provider execution when a repository
 does not need CLI-native behavior.

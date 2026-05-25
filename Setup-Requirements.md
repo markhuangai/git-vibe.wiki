@@ -64,6 +64,7 @@ Exact token and secret settings live in
 | Docker and Docker Compose       | Required for the packaged container path                               |
 | Node `22` plus Corepack         | Required only for local source builds                                  |
 | Trusted runner for CLI adapters | `cli-codex` and `cli-claude-code` bypass native CLI permission prompts |
+| Network egress controls         | Required when prompt-guided web policy is not strict enough            |
 
 Runtime variables, Compose examples, webhook fields, and routing checks live in
 [App Server Settings](App-Server-Settings).

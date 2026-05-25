@@ -87,6 +87,24 @@ flowchart LR
 Stage configs may restrict tools to a subset of the allowed default tools. They
 cannot add tools outside the stage definition.
 
+## Web Access Policy
+
+GitVibe injects web safety rules into every AI stage system prompt. Web access is
+read-only research: agents must not submit forms, sign in, purchase, vote, post,
+comment, upload, or trigger state-changing website requests. Agents are also
+instructed not to download or execute suspicious files, installers, archives,
+binaries, scripts, or attachments.
+
+`github_search` remains the deterministic tool for current-repository GitHub
+material. `web-fetch` and `web-search` are available only to stages that declare
+them, but `web-search` still requires an external search backend before it can
+return general internet results.
+
+Legacy `ai.security.web.allowed_domains` config is accepted as a no-op for
+compatibility. It no longer gates `web-fetch`, `web-search`, or CLI-native web
+tools. Prompt guidance is not a network boundary; use runner or network egress
+controls when a repository needs strict web isolation.
+
 ## Structured Output
 
 All stage schemas require:
