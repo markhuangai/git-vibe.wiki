@@ -207,6 +207,50 @@ only for read-only stages: `investigate`, `validate`, and `review-matrix`.
 Default stage targets, schemas, tools, and next states are in
 [Stage Reference](AI-and-Stage-Contracts#stage-reference).
 
+## MCP Context And Tools
+
+MCP server definitions live under `ai.mcp.servers`. Stage entries under
+`ai.stages.<stage>.mcp` choose which servers are active and which MCP tools may be
+used by that stage.
+
+```yaml
+ai:
+  mcp:
+    servers:
+      dense_mem:
+        transport: stdio
+        command: node
+        args: ["./scripts/dense-mem-mcp.js"]
+        env:
+          DENSE_MEM_API_KEY:
+            from_bundle: DENSE_MEM_API_KEY
+
+  stages:
+    review-matrix:
+      mcp:
+        dense_mem:
+          required: false
+          tools: ["search_memory"]
+```
+
+MCP rules:
+
+| Shape                            | Meaning                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| `ai.mcp.servers.<name>`          | Defines one stdio, HTTP, or SSE MCP server                               |
+| `ai.stages.<stage>.mcp.<name>`   | Enables that MCP server for one stage                                    |
+| `tools: ["tool_name"]`           | Stage-level allowlist for model-callable MCP tools                       |
+| `allow_tools.context`            | Allowlist for deterministic pre-model context calls                      |
+| `context_calls`                  | MCP calls GitVibe runs before the model and injects into prompt context  |
+| `required: false`                | Logs MCP setup or call failures as warnings instead of blocking the run   |
+| `GITVIBE_MCP_ENV_JSON`           | Optional secret bundle used by MCP `from_bundle` credential mappings      |
+
+`tools` is an allowlist, not a required capability list. If an allowlisted model
+tool is missing from the MCP server's actual `listTools` result, GitVibe logs a
+warning and continues without exposing that tool. Required MCP servers still
+block the stage when GitVibe cannot connect, list tools, or complete required
+deterministic `context_calls`.
+
 ## Tests Commands
 
 `tests.commands` is the consumer repository validation gate.
@@ -293,3 +337,4 @@ environments unless the profile maps them explicitly.
 | `GITVIBE_AI_ENV_JSON must be valid JSON`                              | Secret is malformed                         | Store a JSON object string                                                           |
 | `GITVIBE_AI_ENV_JSON.<key> must be a string`                          | Bundle value is not a string                | Quote or escape the value                                                            |
 | `ai.stages.<stage>.tools includes disallowed tools`                   | Stage requested a tool outside its contract | Use the stage tool list in [Stage Reference](AI-and-Stage-Contracts#stage-reference) |
+| `did not provide allowlisted model tools`                             | MCP server omitted a configured tool name   | Fix the allowlist spelling or ignore the warning if that tool is optional             |
