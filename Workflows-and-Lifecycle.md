@@ -57,6 +57,20 @@ stateDiagram-v2
 Reusable workflows install Node `22` and pnpm `10.33.3`, then build and run the
 source-backed composite action for each stage.
 
+Every reusable workflow starts with a no-AI `security-review` job before any
+planner, role-group member, finalizer, or stage LLM job starts. It builds the
+target context, normalizes content into scan units, scans overlapping chunks,
+and blocks high-risk prompt-injection content with `gvi:blocked`. The runner
+keeps the same gate before each LLM call, including validation repair and
+role-group synthesis, and runs a post-output gate before privileged state
+advancement or write-capable stages.
+
+If a maintainer applies `git-vibe:accept-risk`, only the `security-review` job
+uses that label to accept pre-cutoff prompt-injection input for one rerun. It
+still scans all context created or edited after the label. Once that job passes,
+review-matrix finalization should not carry the old security block message into
+the synthesizer or repost the same accepted prompt-injection question.
+
 ## Bug Investigation
 
 Bug reports do not start implementation automatically. Investigation happens
@@ -131,6 +145,11 @@ The review matrix is a PR-scoped gate after `develop.yml` creates or updates the
 pull request. Required fixes are posted on the PR and can be handled by
 `address-feedback.yml`; `develop.yml` does not wait for review to pass before PR
 creation.
+
+For role-group review, GitVibe plans matrix members, runs member jobs, and then
+uses one finalizer to synthesize a single `review-matrix.v1` result. The
+finalizer receives configured role definitions and successful role outputs. It
+does not receive the standalone `security-review` result as review evidence.
 
 ## PR Feedback Loop
 

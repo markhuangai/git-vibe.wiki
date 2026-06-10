@@ -135,3 +135,27 @@ sequenceDiagram
 
 For label names and effects, see
 [Commands and Labels](Commands-and-Labels).
+
+## Accepted Risk Label
+
+`git-vibe:accept-risk` is the maintainer escape hatch for a blocked
+prompt-injection input risk. It does not disable safety scanning globally.
+
+When a trusted maintainer applies the label to an artifact with a blocked
+GitVibe result:
+
+1. The app finds the latest trusted blocked stage result for that artifact.
+2. It dispatches the same workflow again and records run-bound accepted-risk
+   metadata on the blocked result comment or pull request review.
+3. The `security-review` job for that run treats context before the acceptance
+   cutoff as accepted risk and scans context created or edited after the cutoff.
+4. If the post-cutoff delta is safe, GitVibe removes `git-vibe:accept-risk` and
+   downstream jobs continue.
+5. For pull requests, the acceptance is also bound to the current head SHA. A
+   changed head requires a fresh acceptance.
+
+The downstream review-matrix synthesizer does not need the security-review
+blocked result as input. After accepted-risk metadata has been consumed, GitVibe
+filters that metadata source out of prompt context and does not reblock on
+already accepted pull request context during synthesis. Role definitions, MCP
+prompt additions, and new post-cutoff context are still scanned.

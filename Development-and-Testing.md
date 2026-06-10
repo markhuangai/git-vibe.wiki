@@ -17,7 +17,6 @@ This page is for contributors working on `../git-vibe`. User setup lives in
   examples/consumer/
   packages/git-vibe-setup/
   tests/
-  docs/
 ```
 
 ```mermaid
@@ -115,10 +114,25 @@ All smoke paths read `GITVIBE_AI_ENV_JSON`. Bundle details are in
 | `.github/workflows`       | Reusable workflow behavior                              |
 | `examples/consumer`       | Canonical starter consumer repository behavior          |
 | `packages/git-vibe-setup` | Published setup CLI and release-fetched starter updates |
+| GitVibe wiki              | Canonical long-form product and architecture docs       |
 
 Runner-only changes should not require app deployment unless they also touch
 shared code, app code, package metadata, Docker/deploy files, or deployment
 workflows.
+
+Repository-local workflow notes:
+
+- `investigate.yml`, `validate.yml`, `materialize.yml`, `develop.yml`,
+  `review.yml`, and `address-feedback.yml` are reusable workflows and also
+  support `workflow_dispatch` for source-repo testing.
+- `automatic-pr-review.yml` is the repository-local `pull_request_target`
+  wrapper that reviews non-draft PRs opened against `main` or `dev`.
+- `ci.yml` is the PR quality gate plus manual dispatch for format, lint,
+  coverage, build, actionlint, and production audit.
+- `release.yml` is the admin-only release workflow. Stable tags run from
+  `main`; prerelease tags run from `dev` and publish prerelease images.
+- `app-deploy.yml` deploys the semantic image tag produced by release workflow
+  paths.
 
 ## Test Focus
 

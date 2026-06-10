@@ -76,6 +76,7 @@ merge decisions.
 
 ## Source Notes
 
-The wiki was written against the implementation in `../git-vibe`, including
-`src/app`, `src/runner`, `src/shared`, `.github/workflows`, `examples/consumer`,
-`packages/git-vibe-setup`, and the existing `docs` directory.
+The wiki is the canonical long-form documentation source for GitVibe. The
+implementation lives in `../git-vibe`, including `src/app`, `src/runner`,
+`src/shared`, `.github/workflows`, `examples/consumer`,
+`packages/git-vibe-setup`, prompts, schemas, and composite actions.

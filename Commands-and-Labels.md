@@ -39,17 +39,25 @@ reaction fails, GitVibe posts a queued workflow comment instead.
 
 ## Public Trigger Labels
 
-| Label                  | Surface              | Effect                                                                                                              |
-| ---------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `git-vibe:investigate` | Issue                | Dispatches `investigate.yml`, removes stale blocked state, adds `gvi:investigating`, then removes the trigger label |
-| `git-vibe:validate`    | Issue or Discussion  | Dispatches `validate.yml`, removes the trigger label, and posts a queued workflow comment                           |
-| `git-vibe:approved`    | Investigated issue   | Dispatches `develop.yml`                                                                                            |
-| `git-vibe:approved`    | Validated Discussion | Dispatches `materialize.yml` after `gvi:validated` exists                                                           |
-| `git-vibe:review`      | Pull request         | Dispatches `review.yml`, removes stale ready/blocked state, and marks the PR `gvi:reviewing`                        |
+| Label                  | Surface                                                          | Effect                                                                                                              |
+| ---------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `git-vibe:investigate` | Issue                                                            | Dispatches `investigate.yml`, removes stale blocked state, adds `gvi:investigating`, then removes the trigger label |
+| `git-vibe:validate`    | Issue or Discussion                                              | Dispatches `validate.yml`, removes the trigger label, and posts a queued workflow comment                           |
+| `git-vibe:approved`    | Investigated issue                                               | Dispatches `develop.yml`                                                                                            |
+| `git-vibe:approved`    | Validated Discussion                                             | Dispatches `materialize.yml` after `gvi:validated` exists                                                           |
+| `git-vibe:review`      | Pull request                                                     | Dispatches `review.yml`, removes stale ready/blocked state, and marks the PR `gvi:reviewing`                        |
+| `git-vibe:accept-risk` | Issue, Discussion, or pull request with a blocked GitVibe result | Accepts prompt-injection input risk for one run, then GitVibe removes the label                                     |
 
 For issues, `git-vibe:approved` is valid only after `gvi:investigated` exists.
 If approval is added too early, GitVibe removes the approval label and comments
 with the required investigation step.
+
+`git-vibe:accept-risk` is only for trusted maintainers handling a blocked
+prompt-injection safety result. GitVibe binds the acceptance to the current
+workflow run, accepted stage, artifact, and pull request head SHA when present.
+The next `security-review` treats context before the label as accepted risk,
+scans only context created or edited after the label, removes the label, and
+lets downstream jobs run only if the delta is safe.
 
 ## Internal Runtime Labels
 

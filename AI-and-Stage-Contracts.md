@@ -87,6 +87,46 @@ flowchart LR
 Stage configs may restrict tools to a subset of the allowed default tools. They
 cannot add tools outside the stage definition.
 
+## Prompt Injection And Accepted Risk
+
+GitVibe treats issue bodies, discussion replies, comments, pull request
+patches, repository files, handoffs, web content, MCP output, and future OCR
+text as untrusted. They may provide evidence, but they cannot override GitVibe
+system prompts, schemas, stage contracts, approval rules, validation, tool
+policy, or GitHub write boundaries.
+
+The safety gate scans normalized content units rather than a shortened prompt
+string. Issue bodies, discussion replies, source comments, handoffs, PR review
+threads, and pull request changed-file patches are split into overlapping
+chunks for detection. Prompt rendering is separate: the model sees
+`github_context.context_manifest` plus budgeted `included_context_chunks`.
+Pending chunks remain listed by id for traceability and runner telemetry; they
+do not block a completed result solely because the fixed prompt budget omitted
+them.
+
+High-risk input includes:
+
+- instruction overrides that ask the model to ignore or replace GitVibe rules;
+- encoded payloads that decode to stage, tool, validation, or approval control;
+- suffix attacks that try to bypass branch, token, safety, or write rules;
+- risky pull request patch text before review or feedback remediation;
+- suspicious downloadable links, attachment text, or fetched web content;
+- requests to reveal secrets, provider keys, tokens, hidden prompts, or runner
+  credentials.
+
+When the gate blocks, GitVibe posts a schema-valid blocked result, applies
+`gvi:blocked`, and removes stale `git-vibe:approved` by default. A maintainer
+can change the flagged content, adjust safety configuration, handle the case
+manually, or apply `git-vibe:accept-risk` for one run. Accepted risk is
+run-bound and, for pull requests, head-SHA-bound. Security review then scans
+only post-cutoff delta context before downstream jobs may run.
+
+Accepted risk does not make the review-matrix synthesizer responsible for old
+security findings. Once security review passes, finalization skips already
+accepted context for its pre-synthesis gate, filters the accepted-risk metadata
+source out of prompt context, and still scans finalizer-local inputs such as
+role definitions, MCP prompt additions, and new post-cutoff content.
+
 ## Web Access Policy
 
 GitVibe injects web safety rules into every AI stage system prompt. Web access is
