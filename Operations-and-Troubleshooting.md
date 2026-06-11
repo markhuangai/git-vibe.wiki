@@ -54,18 +54,21 @@ Runtime env details live in
 
 ## Deployment Workflow
 
-The app deploy workflow runs from `dev` when app, shared, package, Docker, or
-deploy files change. It builds and pushes:
+The release workflow detects app-impacting changes when an admin creates a
+release tag. App-impacting releases build and push the semantic image tag:
 
 ```text
-ghcr.io/markhuangai/git-vibe:<commit-sha>
-ghcr.io/markhuangai/git-vibe:latest
+ghcr.io/markhuangai/git-vibe:<release-tag>
 ```
 
-Then it runs Docker Compose on the `app` runner. If
+Prerelease tags from `dev` deploy only when app-impacting files changed.
+Runner-only prereleases still publish the GitHub release and pinned reusable
+workflows, but skip app image build and deployment. Stable tags from `main`
+publish stable and `latest` images only when app-impacting files changed.
+
+When deployment runs, Docker Compose executes on the `app` runner. If
 `/opt/git-vibe/docker-compose.override.yml` exists on the host, the deploy
-workflow includes it for host-specific reverse proxy, network, or label
-settings.
+workflow includes it for host-specific reverse proxy, network, or label settings.
 
 ## Operational Checks
 
@@ -81,18 +84,18 @@ flowchart TD
 
 ## Common Symptoms
 
-| Symptom                             | Likely cause                                                              | Check                                                                                 |
-| ----------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `GITHUB_WEBHOOK_SECRET is required` | Runtime env missing                                                       | [Runtime Environment](App-Server-Settings#runtime-environment)                        |
-| `invalid GitHub signature`          | Webhook secret mismatch                                                   | GitHub webhook secret and app env                                                     |
-| Command returns 403                 | Actor is not `write`, `maintain`, or `admin`                              | [Trusted Actor Model](Security-and-Permissions#trusted-actor-model)                   |
-| Protected label removed             | Untrusted actor or invalid internal label                                 | [Protected Label Policy](Security-and-Permissions#protected-label-policy)             |
-| Approval label removed from issue   | Issue lacks `gvi:investigated`                                            | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                    |
-| Workflow dispatch fails             | GitHub App lacks Actions or workflow access                               | [GitHub App Permissions](Security-and-Permissions#github-app-permissions)             |
-| Feature issue conversion fails      | Discussions disabled, category missing, or token lacks Discussions access | [Repository Features](Repository-Settings#repository-features)                        |
-| AI profile error                    | Missing stage profile or bundle key                                       | [Config Failure Modes](Configuration#config-failure-modes)                            |
-| CLI adapter install fails           | Runner lacks curl, pnpm/Corepack, npm path, or network                    | [Host Checklist](Setup-Requirements#host-checklist)                                   |
-| PR feedback blocks immediately      | PR head branch is from another repository                                 | [Security Boundaries](Security-and-Permissions#security-boundaries)                   |
+| Symptom                             | Likely cause                                                              | Check                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `GITHUB_WEBHOOK_SECRET is required` | Runtime env missing                                                       | [Runtime Environment](App-Server-Settings#runtime-environment)            |
+| `invalid GitHub signature`          | Webhook secret mismatch                                                   | GitHub webhook secret and app env                                         |
+| Command returns 403                 | Actor is not `write`, `maintain`, or `admin`                              | [Trusted Actor Model](Security-and-Permissions#trusted-actor-model)       |
+| Protected label removed             | Untrusted actor or invalid internal label                                 | [Protected Label Policy](Security-and-Permissions#protected-label-policy) |
+| Approval label removed from issue   | Issue lacks `gvi:investigated`                                            | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)        |
+| Workflow dispatch fails             | GitHub App lacks Actions or workflow access                               | [GitHub App Permissions](Security-and-Permissions#github-app-permissions) |
+| Feature issue conversion fails      | Discussions disabled, category missing, or token lacks Discussions access | [Repository Features](Repository-Settings#repository-features)            |
+| AI profile error                    | Missing stage profile or bundle key                                       | [Config Failure Modes](Configuration#config-failure-modes)                |
+| CLI adapter install fails           | Runner lacks curl, pnpm/Corepack, npm path, or network                    | [Host Checklist](Setup-Requirements#host-checklist)                       |
+| PR feedback blocks immediately      | PR head branch is from another repository                                 | [Security Boundaries](Security-and-Permissions#security-boundaries)       |
 
 ## Workflow Debugging
 

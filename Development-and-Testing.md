@@ -130,9 +130,11 @@ Repository-local workflow notes:
 - `ci.yml` is the PR quality gate plus manual dispatch for format, lint,
   coverage, build, actionlint, and production audit.
 - `release.yml` is the admin-only release workflow. Stable tags run from
-  `main`; prerelease tags run from `dev` and publish prerelease images.
+  `main`; prerelease tags run from `dev`.
+- The release workflow builds app images only when app-impacting paths changed.
+  Runner-only releases skip app image build and deployment.
 - `app-deploy.yml` deploys the semantic image tag produced by release workflow
-  paths.
+  only for app-impacting prereleases.
 
 ## Test Focus
 
