@@ -4,8 +4,8 @@ This page covers settings that live in the consumer GitHub repository or
 organization: repository features, starter files, secrets, variables, and the AI
 environment bundle.
 
-For app-server runtime variables and webhook routing, see
-[App Server Settings](App-Server-Settings).
+For app-server runtime variables, GitHub App registration, and webhook routing,
+see [App Server Settings](App-Server-Settings).
 
 ## Repository Features
 
@@ -14,12 +14,15 @@ Enable these features in the consumer repository:
 | Feature     | Where                             | Why                                                                             |
 | ----------- | --------------------------------- | ------------------------------------------------------------------------------- |
 | Issues      | `Settings -> General -> Features` | Bugs, implementation tasks, labels, and PR conversation comments use issue APIs |
-| Discussions | `Settings -> General -> Features` | Feature refinement and materialization start from Discussions                   |
 | Actions     | `Settings -> Actions`             | Wrapper workflows call reusable GitVibe workflows                               |
-| Webhooks    | `Settings -> Webhooks`            | GitHub delivers events to the app server                                        |
+| Discussions | `Settings -> General -> Features` | Optional; feature refinement and materialization start from Discussions         |
 
-Create the Discussion category named by `GITVIBE_DISCUSSION_CATEGORY`; the
-default category is `Ideas`.
+Create the Discussion category named by `GITVIBE_DISCUSSION_CATEGORY` only when
+you use Discussion-backed feature workflows. The default category is `Ideas`.
+
+Install the GitVibe GitHub App on repositories you want GitVibe to manage.
+Customer repositories do not create repo-level webhooks or a
+`GITVIBE_GITHUB_TOKEN` secret for hosted auth.
 
 ## Starter Files
 
@@ -68,12 +71,6 @@ selection and pin the exact GitVibe release tag:
 npx git-vibe-setup@<setup-version> update --release <git-vibe-release-tag>
 ```
 
-For example, after publishing matching prereleases:
-
-```bash
-npx git-vibe-setup@3.0.4-rc.1 update --release v3.0.4-rc.1
-```
-
 The exact tag may be a prerelease tag. Consumer wrapper workflows can call
 prerelease reusable workflows as long as that Git tag exists and contains the
 reusable workflow files:
@@ -91,44 +88,6 @@ non-draft prerelease to be eligible:
 npx git-vibe-setup@<setup-version> update --include-prereleases
 ```
 
-## Fine-Grained PAT
-
-Create `GITVIBE_GITHUB_TOKEN` as a fine-grained personal access token:
-
-```text
-GitHub account Settings -> Developer settings -> Personal access tokens -> Fine-grained tokens -> Generate new token
-```
-
-Token settings:
-
-| Setting             | Value                                                       |
-| ------------------- | ----------------------------------------------------------- |
-| Resource owner      | The owner or organization that owns the consumer repository |
-| Repository access   | Only selected repositories                                  |
-| Selected repo       | The consumer repository GitVibe will manage                 |
-| Account permissions | No access                                                   |
-
-Repository permissions:
-
-| Permission    | Access                  | Why                                                     |
-| ------------- | ----------------------- | ------------------------------------------------------- |
-| Metadata      | Read                    | Repository lookup, collaborator checks, metadata        |
-| Variables     | Read                    | Reading variables such as `GITVIBE_BASE_BRANCH`         |
-| Actions       | Read/write              | Workflow dispatch, workflow run lookup, artifacts       |
-| Contents      | Read/write              | Branches, commits, contents, releases, merges           |
-| Discussions   | Read/write              | Discussions, comments, labels                           |
-| Issues        | Read/write              | Issues, comments, assignees, labels, milestones         |
-| Pull requests | Read/write              | Pull requests, comments, labels, merges                 |
-| Workflows     | Read/write              | Updating GitHub Actions workflow files                  |
-| Secrets       | No access unless needed | Updating `GITVIBE_AI_ENV_JSON` after Codex auth refresh |
-
-`Secrets` read/write is only needed when a `cli-codex` profile uses
-`auth_json.from_bundle`. In that mode GitVibe writes refreshed Codex auth back
-to the repository `GITVIBE_AI_ENV_JSON` secret.
-
-Security details live in
-[Security and Permissions](Security-and-Permissions#fine-grained-pat-permissions).
-
 ## Repository Secrets
 
 Create secrets in:
@@ -137,13 +96,14 @@ Create secrets in:
 Repository Settings -> Secrets and variables -> Actions -> Secrets
 ```
 
-| Secret                 | Required                          | Value                                                                     |
-| ---------------------- | --------------------------------- | ------------------------------------------------------------------------- |
-| `GITVIBE_GITHUB_TOKEN` | Yes                               | Fine-grained PAT with the permissions above                               |
-| `GITVIBE_AI_ENV_JSON`  | Yes for AI stages                 | JSON object containing AI provider keys, endpoints, and optional CLI auth |
-| `WEBHOOK_SECRET`       | Yes for GitVibe's deploy workflow | Shared secret mapped into the container as `GITHUB_WEBHOOK_SECRET`        |
+| Secret                | Required          | Value                                                                     |
+| --------------------- | ----------------- | ------------------------------------------------------------------------- |
+| `GITVIBE_AI_ENV_JSON` | Yes for AI stages | JSON object containing AI provider keys, endpoints, and optional CLI auth |
 
 Do not commit these values into `.github/git-vibe.yml` or repository files.
+
+The hosted GitVibe App handles GitHub writes. Do not add a repository PAT secret
+for GitVibe.
 
 ## Repository Variables
 
@@ -190,8 +150,12 @@ For Codex auth JSON, store escaped file contents:
 jq -Rs . < ~/.codex/auth.json
 ```
 
-Map these bundle keys from `.github/git-vibe.yml` profiles. Profile examples
-live in [Configuration](Configuration#ai-profiles).
+When a `cli-codex` profile uses `auth_json.from_bundle`, GitVibe can write
+refreshed Codex auth back to `GITVIBE_AI_ENV_JSON` through the hosted GitHub App
+secrets-write path.
+
+Map bundle keys from `.github/git-vibe.yml` profiles. Profile examples live in
+[Configuration](Configuration#ai-profiles).
 
 ## Consumer Config
 

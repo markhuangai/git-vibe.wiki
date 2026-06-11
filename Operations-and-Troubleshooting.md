@@ -7,18 +7,17 @@ workflows.
 
 ```mermaid
 flowchart TD
-  A[Start server] --> B{GITHUB_REPOSITORY set?}
-  B -->|yes| C[Startup label bootstrap]
-  C --> D[Discussion preflight]
-  B -->|no| E[Skip startup preflight]
-  D --> F[Listen on PORT]
-  E --> F
-  F --> G[GET /health]
-  F --> H[POST /webhooks]
+  A[Start server] --> B[Load GitHub App credentials]
+  B --> C[Listen on PORT]
+  C --> D[GET /health]
+  C --> E[POST /webhooks]
+  E --> F[Installation or repository event]
+  F --> G[Bootstrap labels for installed repositories]
 ```
 
-The app logs startup preflight failures but continues listening so repository
-specific setup can be checked when webhooks arrive.
+Repository-specific setup runs from GitHub App webhooks. The app does not need a
+deploy-time `GITHUB_REPOSITORY` value and does not run deploy-time repository
+checks.
 
 ## Health Check
 
@@ -36,7 +35,8 @@ Expected response:
 
 ```bash
 GITHUB_WEBHOOK_SECRET=... \
-GITVIBE_GITHUB_TOKEN=... \
+GITHUB_APP_ID=... \
+GITVIBE_APP_PRIVATE_KEY=... \
 docker compose up -d
 ```
 
@@ -44,9 +44,9 @@ Compose reads:
 
 - `GITVIBE_IMAGE`, default `ghcr.io/markhuangai/git-vibe:latest`
 - `GITHUB_API_URL`, default `https://api.github.com`
-- `GITHUB_REPOSITORY`, optional
+- `GITHUB_APP_ID`, required
 - `GITHUB_WEBHOOK_SECRET`, required
-- `GITVIBE_GITHUB_TOKEN`, required
+- `GITVIBE_APP_PRIVATE_KEY`, required
 - `GITVIBE_DISCUSSION_CATEGORY`, default `Ideas`
 
 Runtime env details live in
@@ -75,7 +75,7 @@ flowchart TD
   B --> C[Check GitHub webhook delivery status]
   C --> D[Check signature secret matches]
   D --> E[Check app logs]
-  E --> F[Check PAT permissions]
+  E --> F[Check GitHub App permissions]
   F --> G[Check workflow run and result artifact]
 ```
 
@@ -88,7 +88,7 @@ flowchart TD
 | Command returns 403                 | Actor is not `write`, `maintain`, or `admin`                              | [Trusted Actor Model](Security-and-Permissions#trusted-actor-model)                   |
 | Protected label removed             | Untrusted actor or invalid internal label                                 | [Protected Label Policy](Security-and-Permissions#protected-label-policy)             |
 | Approval label removed from issue   | Issue lacks `gvi:investigated`                                            | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                    |
-| Workflow dispatch fails             | PAT lacks Actions or workflow access                                      | [Fine-Grained PAT Permissions](Security-and-Permissions#fine-grained-pat-permissions) |
+| Workflow dispatch fails             | GitHub App lacks Actions or workflow access                               | [GitHub App Permissions](Security-and-Permissions#github-app-permissions)             |
 | Feature issue conversion fails      | Discussions disabled, category missing, or token lacks Discussions access | [Repository Features](Repository-Settings#repository-features)                        |
 | AI profile error                    | Missing stage profile or bundle key                                       | [Config Failure Modes](Configuration#config-failure-modes)                            |
 | CLI adapter install fails           | Runner lacks curl, pnpm/Corepack, npm path, or network                    | [Host Checklist](Setup-Requirements#host-checklist)                                   |

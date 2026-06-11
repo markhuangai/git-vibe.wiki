@@ -118,7 +118,7 @@ flowchart TD
 
 | Mode      | Status      | Notes                                                                  |
 | --------- | ----------- | ---------------------------------------------------------------------- |
-| `webhook` | Implemented | Production default; GitHub sends repository webhooks to the app server |
+| `webhook` | Implemented | Production default; GitHub sends GitHub App webhooks to the app server |
 | `relay`   | Planned     | Intended for tunnel or relay providers                                 |
 | `actions` | Planned     | Intended for no-server receiver workflows                              |
 | `polling` | Planned     | Intended for scheduled GitHub API scans                                |

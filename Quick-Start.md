@@ -7,10 +7,10 @@ needed.
 Use this page when you need to:
 
 - install the starter files with `git-vibe-setup`,
-- create the fine-grained GitHub token,
-- add required repository secrets and variables,
-- start the Docker app,
-- configure the GitHub webhook,
+- configure `.github/git-vibe.yml`,
+- add required AI secrets and repository variables,
+- run the GitVibe app server,
+- install the GitVibe GitHub App,
 - run the first GitVibe command or label.
 
 For system design and internals, use the developer guides:
@@ -22,14 +22,16 @@ and [Development and Testing](Development-and-Testing).
 In the consumer repository:
 
 - Issues are enabled.
-- Discussions are enabled.
 - GitHub Actions are enabled.
-- You have admin access to create secrets and webhooks.
+- Discussions are enabled only if you want feature refinement or
+  materialization from Discussions.
+- You have admin access to install GitHub Apps and create Actions secrets.
 
 On the app host:
 
 - Docker and Docker Compose are installed.
 - The app can be reached from a public HTTPS URL.
+- You have the registered GitHub App ID, private key, and webhook secret.
 
 For the full preflight checklist, see
 [Setup Requirements](Setup-Requirements).
@@ -82,12 +84,6 @@ selection and pin an exact GitVibe release tag:
 npx git-vibe-setup@<setup-version> update --release <git-vibe-release-tag>
 ```
 
-For example, after publishing matching prereleases:
-
-```bash
-npx git-vibe-setup@3.0.4-rc.1 update --release v3.0.4-rc.1
-```
-
 Use `--include-prereleases` only when automatic latest-release lookup should be
 allowed to choose prereleases:
 
@@ -112,48 +108,7 @@ At minimum:
 
 Read more: [Configuration](Configuration).
 
-## 4. Create The Fine-Grained Token
-
-Create `GITVIBE_GITHUB_TOKEN` as a fine-grained personal access token:
-
-```text
-GitHub account Settings
--> Developer settings
--> Personal access tokens
--> Fine-grained tokens
--> Generate new token
-```
-
-Token settings:
-
-| Setting             | Value                                              |
-| ------------------- | -------------------------------------------------- |
-| Resource owner      | The owner or organization that owns the repository |
-| Repository access   | Only selected repositories                         |
-| Selected repo       | The consumer repository GitVibe will manage        |
-| Account permissions | No access                                          |
-
-Repository permissions:
-
-| Permission    | Access                  |
-| ------------- | ----------------------- |
-| Metadata      | Read                    |
-| Variables     | Read                    |
-| Actions       | Read/write              |
-| Contents      | Read/write              |
-| Discussions   | Read/write              |
-| Issues        | Read/write              |
-| Pull requests | Read/write              |
-| Workflows     | Read/write              |
-| Secrets       | No access unless needed |
-
-`Secrets` read/write is only needed when a `cli-codex` profile uses
-`auth_json.from_bundle`.
-
-Read more:
-[Fine-Grained PAT Permissions](Security-and-Permissions#fine-grained-pat-permissions).
-
-## 5. Add Repository Secrets And Variables
+## 4. Add Repository Secrets And Variables
 
 Create repository or organization secrets:
 
@@ -164,13 +119,11 @@ Repository Settings
 -> Secrets
 ```
 
-Required secrets:
+Required for AI stages:
 
-| Secret                 | Value                                                                     |
-| ---------------------- | ------------------------------------------------------------------------- |
-| `GITVIBE_GITHUB_TOKEN` | Fine-grained PAT from the previous section                                |
-| `GITVIBE_AI_ENV_JSON`  | JSON object with AI provider keys, endpoint values, and optional CLI auth |
-| `WEBHOOK_SECRET`       | Shared webhook secret if you deploy the app from GitHub's deploy workflow |
+| Secret                | Value                                                                     |
+| --------------------- | ------------------------------------------------------------------------- |
+| `GITVIBE_AI_ENV_JSON` | JSON object with AI provider keys, endpoint values, and optional CLI auth |
 
 Minimal `GITVIBE_AI_ENV_JSON`:
 
@@ -198,18 +151,18 @@ Repository Settings
 
 Read more: [Repository Settings](Repository-Settings).
 
-## 6. Start The Docker App
+## 5. Run The App Server
 
-On the host that will receive GitHub webhooks, run the GitVibe app container.
+On the host that receives GitHub App webhooks, run the GitVibe app container.
 
 Example `.env`:
 
 ```env
-GITHUB_REPOSITORY=owner/repo
+GITHUB_APP_ID=123456
 GITHUB_WEBHOOK_SECRET=replace-with-webhook-secret
-GITVIBE_GITHUB_TOKEN=replace-with-token
+GITVIBE_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----..."
 GITVIBE_DISCUSSION_CATEGORY=Ideas
-GITVIBE_IMAGE=ghcr.io/markhuangai/git-vibe:v3.0.1
+GITVIBE_IMAGE=ghcr.io/markhuangai/git-vibe:latest
 ```
 
 Start or recreate the app:
@@ -239,26 +192,21 @@ curl https://your-public-gitvibe-url/health
 
 Read more: [App Server Settings](App-Server-Settings#docker-compose).
 
-## 7. Configure The GitHub Webhook
+## 6. Install The GitHub App
 
-In the consumer repository:
+Register or update the GitVibe GitHub App with:
 
 ```text
-Repository Settings
--> Webhooks
--> Add webhook
+Homepage URL: https://markhuang.ai/manuals/git-vibe
+Setup URL: https://markhuang.ai/manuals/git-vibe/repository-settings
+Webhook URL: https://git-vibe.markhuang.ai/webhooks
+Callback URL: blank
+Request user authorization during installation: off
+Device flow: off
 ```
 
-Webhook fields:
-
-| Field            | Value                                                   |
-| ---------------- | ------------------------------------------------------- |
-| Payload URL      | `https://your-public-gitvibe-url/webhooks`              |
-| Content type     | `application/json`                                      |
-| Secret           | Same value as the running app's `GITHUB_WEBHOOK_SECRET` |
-| SSL verification | Enabled                                                 |
-
-Select these events:
+GitHub Apps receive installation events by default. Subscribe the App to the
+repository events GitVibe handles:
 
 ```text
 Issues
@@ -268,17 +216,17 @@ Discussions
 Discussion comments
 Pull requests
 Pull request reviews
+Workflow job
+Workflow run
 ```
 
-Do not select "Send me everything".
+Install the App on the repositories you want GitVibe to manage. Customer
+repositories do not create repo-level webhooks or `GITVIBE_GITHUB_TOKEN`
+secrets.
 
-After saving the webhook, GitHub sends a `ping` event. A healthy delivery should
-return `202`.
+Read more: [App Server Settings](App-Server-Settings#github-app-settings).
 
-Read more: [Webhook Events](App-Server-Settings#webhook-events) and
-[Signature Troubleshooting](App-Server-Settings#signature-troubleshooting).
-
-## 8. Run The First GitVibe Action
+## 7. Run The First GitVibe Action
 
 Start with a read-only or planning-oriented action:
 

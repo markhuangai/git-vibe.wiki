@@ -31,42 +31,44 @@ Rules:
 - Web safety rules are prompt guidance, not a hard network boundary. Use runner
   or network egress controls for strict web isolation.
 
-## Fine-Grained PAT Permissions
+## GitHub App Permissions
 
-Create a fine-grained PAT scoped to the managed repository. Use the narrowest
-repository set possible:
+Hosted GitVibe uses a GitHub App private key to mint short-lived installation
+tokens. Customer repositories do not create a `GITVIBE_GITHUB_TOKEN` PAT.
 
-| Token setting       | Value                                              |
-| ------------------- | -------------------------------------------------- |
-| Resource owner      | The owner or organization that owns the repository |
-| Repository access   | Only selected repositories                         |
-| Selected repo       | The consumer repository GitVibe will manage        |
-| Account permissions | No access                                          |
+The registered App needs these repository permissions:
 
-| Permission    | Access                  | Required for                                               |
-| ------------- | ----------------------- | ---------------------------------------------------------- |
-| Metadata      | Read                    | Repository lookup, collaborator checks, metadata           |
-| Variables     | Read                    | Reading repository variables such as `GITVIBE_BASE_BRANCH` |
-| Actions       | Read/write              | Workflow dispatch, workflow run lookup, artifacts          |
-| Contents      | Read/write              | Branches, commits, contents, releases, merges              |
-| Discussions   | Read/write              | Discussions, comments, labels                              |
-| Issues        | Read/write              | Issues, comments, assignees, labels, milestones            |
-| Pull requests | Read/write              | Pull requests, comments, labels, merges                    |
-| Workflows     | Read/write              | Updating GitHub Actions workflow files                     |
-| Secrets       | No access unless needed | Updating `GITVIBE_AI_ENV_JSON` after Codex auth refresh    |
+| Permission    | Access         | Required for                                            |
+| ------------- | -------------- | ------------------------------------------------------- |
+| Actions       | Read and write | Workflow dispatch and workflow run lookup              |
+| Checks        | Read-only      | Verifying GitHub Actions OIDC jobs before token minting |
+| Contents      | Read and write | Branches, commits, repository contents, and workflows   |
+| Discussions   | Read and write | Optional Discussion-backed feature workflows            |
+| Issues        | Read and write | Issues, comments, assignees, labels, and milestones     |
+| Pull requests | Read and write | Pull requests, comments, labels, and review workflows   |
+| Secrets       | Read and write | Updating `GITVIBE_AI_ENV_JSON` after Codex auth refresh |
+| Workflows     | Read and write | Updating GitHub Actions workflow files                  |
 
-`Secrets` read/write is only needed when a `cli-codex` profile uses
-`auth_json.from_bundle`, because GitVibe writes refreshed Codex auth back to the
-repository secret.
+The app server does not hand out that full permission set to runners. It uses
+scoped token profiles:
+
+| Profile                 | Scope                                      |
+| ----------------------- | ------------------------------------------ |
+| `runner-read`           | Read-only runner stages and matrix members |
+| `runner-status-write`   | Comments, labels, and stage status writes  |
+| `runner-workflow-write` | Review matrix dispatch                     |
+| `runner-content-write`  | Implementation and PR feedback commits     |
+| `server-checks-read`    | OIDC check-run verification                |
+| `server-secrets-write`  | Codex auth bundle write-back               |
 
 ## Token Placement
 
-| Token or secret         | Store in                                           | Never store in                               |
-| ----------------------- | -------------------------------------------------- | -------------------------------------------- |
-| `GITVIBE_GITHUB_TOKEN`  | Repository or organization secret, app runtime env | `.github/git-vibe.yml`, issue comments, logs |
-| `GITVIBE_AI_ENV_JSON`   | Repository or organization secret                  | Repository files                             |
-| `GITHUB_WEBHOOK_SECRET` | App runtime env                                    | Repository files                             |
-| `WEBHOOK_SECRET`        | Repository secret for app deploy workflow          | Repository files                             |
+| Token or secret           | Store in                         | Never store in                                                |
+| ------------------------- | -------------------------------- | ------------------------------------------------------------- |
+| `GITVIBE_APP_PRIVATE_KEY` | App runtime env or deploy secret | Consumer repositories, `.github/git-vibe.yml`, comments, logs |
+| `GITVIBE_AI_ENV_JSON`     | Repository or organization secret | Repository files                                             |
+| `GITHUB_WEBHOOK_SECRET`   | App runtime env                  | Repository files                                              |
+| `WEBHOOK_SECRET`          | Repository secret for app deploy workflow | Repository files                                      |
 
 Runner logging redacts values from `GITVIBE_AI_ENV_JSON` and sensitive
 environment variable names. Do not rely on redaction as a substitute for narrow
@@ -97,7 +99,7 @@ feedback. They cannot start write automation.
 `cli-codex` and `cli-claude-code` run fixed non-interactive commands with native
 permission prompts bypassed. Use them only on dedicated runners with:
 
-- Narrow repository PAT scope.
+- Hosted GitHub App token exchange instead of long-lived repository PATs.
 - No unnecessary host mounts.
 - No unrelated secrets.
 - Controlled network and filesystem access appropriate for the repository.

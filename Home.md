@@ -13,8 +13,8 @@ duplicating tables.
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | Follow the practical setup path                                         | [Quick Start](Quick-Start)                                       |
 | Check prerequisites before setup                                        | [Setup Requirements](Setup-Requirements)                         |
-| Configure repository features, PAT, secrets, variables, and AI bundle   | [Repository Settings](Repository-Settings)                       |
-| Configure Docker, app runtime env, public URLs, and webhooks            | [App Server Settings](App-Server-Settings)                       |
+| Configure repository features, secrets, variables, and AI bundle        | [Repository Settings](Repository-Settings)                       |
+| Configure Docker, app runtime env, public URL, and GitHub App webhooks  | [App Server Settings](App-Server-Settings)                       |
 | Configure `.github/git-vibe.yml`, AI profiles, stage routing, and tests | [Configuration](Configuration)                                   |
 | Learn the `/git-vibe` commands and labels                               | [Commands and Labels](Commands-and-Labels)                       |
 | Understand bug, feature, implementation, and PR feedback flows          | [Workflows and Lifecycle](Workflows-and-Lifecycle)               |
@@ -31,8 +31,8 @@ duplicating tables.
 | GitHub webhook | `POST /webhooks` |
 | Health check   | `GET /health`    |
 
-Use `https://your-public-gitvibe-url/webhooks` as the GitHub repository webhook
-Payload URL. The full app runtime and webhook setup live in
+Use `https://your-public-gitvibe-url/webhooks` as the GitHub App webhook URL.
+The full app runtime and webhook setup live in
 [App Server Settings](App-Server-Settings).
 
 ## Reader Paths
@@ -71,7 +71,7 @@ merge decisions.
 - App runtime, Docker, and webhooks: [App Server Settings](App-Server-Settings)
 - `.github/git-vibe.yml`: [Configuration](Configuration)
 - Commands and managed labels: [Commands and Labels](Commands-and-Labels)
-- PAT permissions and security boundaries: [Security and Permissions](Security-and-Permissions)
+- GitHub App permissions and security boundaries: [Security and Permissions](Security-and-Permissions)
 - Stage targets, schemas, tools, and next states: [AI and Stage Contracts](AI-and-Stage-Contracts)
 
 ## Source Notes

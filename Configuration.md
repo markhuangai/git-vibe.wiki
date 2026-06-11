@@ -22,12 +22,12 @@ flowchart TD
 
 Current implementation detail:
 
-| Surface                              | Currently read by          | Effective fields                                                                                                              |
-| ------------------------------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| App runtime env                      | `src/app/server.ts`        | `GITHUB_WEBHOOK_SECRET`, `GITVIBE_GITHUB_TOKEN`, `GITHUB_API_URL`, `GITHUB_REPOSITORY`, `GITVIBE_DISCUSSION_CATEGORY`, `PORT` |
-| GitHub repository variables          | App and runner             | `GITVIBE_BASE_BRANCH`; deploy workflow also uses `GITVIBE_DISCUSSION_CATEGORY`                                                |
-| `.github/git-vibe.yml`               | Runner actions             | `ai`, `tests.commands`, and repository prompt additions by file path                                                          |
-| Example-only or planned config shape | Documentation and examples | `permissions`, `labels`, `commands`, `event_delivery` non-webhook modes, community triggers, `external_agents`                |
+| Surface                              | Currently read by          | Effective fields                                                                                                                                      |
+| ------------------------------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App runtime env                      | `src/app/server.ts`        | `GITHUB_APP_ID`, `GITHUB_WEBHOOK_SECRET`, `GITVIBE_APP_PRIVATE_KEY`, `GITHUB_API_URL`, `GITVIBE_ACTIONS_OIDC_AUDIENCE`, `GITVIBE_DISCUSSION_CATEGORY`, `PORT` |
+| GitHub repository variables          | App and runner             | `GITVIBE_BASE_BRANCH`; deploy workflow also uses `GITVIBE_DISCUSSION_CATEGORY`                                                                        |
+| `.github/git-vibe.yml`               | Runner actions             | `ai`, `tests.commands`, and repository prompt additions by file path                                                                                  |
+| Example-only or planned config shape | Documentation and examples | `permissions`, `labels`, `commands`, `event_delivery` non-webhook modes, community triggers, `external_agents`                                        |
 
 The example config includes future-facing sections. Today, the app hard-codes
 the command prefix, managed labels, and trusted permission set. Treat this page
@@ -156,9 +156,9 @@ chooses model, auth source, and reasoning settings; it does not override the
 command.
 
 When `auth_json.from_bundle` is used, GitVibe can write refreshed Codex auth
-back to `GITVIBE_AI_ENV_JSON`. That path requires the PAT `Secrets` permission
-listed in
-[Fine-Grained PAT Permissions](Security-and-Permissions#fine-grained-pat-permissions).
+back to `GITVIBE_AI_ENV_JSON`. That path requires the GitHub App `Secrets`
+permission listed in
+[GitHub App Permissions](Security-and-Permissions#github-app-permissions).
 
 ### Claude Code Profile
 
