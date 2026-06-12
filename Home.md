@@ -9,46 +9,47 @@ duplicating tables.
 
 ## Start Here
 
-| Need                                                                    | Page                                                             |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Follow the practical setup path                                         | [Quick Start](Quick-Start)                                       |
-| Check prerequisites before setup                                        | [Setup Requirements](Setup-Requirements)                         |
-| Configure repository features, secrets, variables, and AI bundle        | [Repository Settings](Repository-Settings)                       |
-| Configure Docker, app runtime env, public URL, and GitHub App webhooks  | [App Server Settings](App-Server-Settings)                       |
-| Configure `.github/git-vibe.yml`, AI profiles, stage routing, and tests | [Configuration](Configuration)                                   |
-| Learn the `/git-vibe` commands and labels                               | [Commands and Labels](Commands-and-Labels)                       |
-| Understand bug, feature, implementation, and PR feedback flows          | [Workflows and Lifecycle](Workflows-and-Lifecycle)               |
-| Scope tokens and understand trust boundaries                            | [Security and Permissions](Security-and-Permissions)             |
-| Run, monitor, and troubleshoot the app server                           | [Operations and Troubleshooting](Operations-and-Troubleshooting) |
-| Read developer architecture and internals                               | [Architecture](Architecture)                                     |
-| Understand AI context, stage schemas, adapters, and tools               | [AI and Stage Contracts](AI-and-Stage-Contracts)                 |
-| Work on GitVibe itself                                                  | [Development and Testing](Development-and-Testing)               |
+| Need                                                                               | Page                                                             |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Follow the practical setup path                                                    | [Quick Start](Quick-Start)                                       |
+| Check prerequisites before setup                                                   | [Setup Requirements](Setup-Requirements)                         |
+| Configure repository features, secrets, variables, AI bundle, and App installation | [Repository Settings](Repository-Settings)                       |
+| Operate the hosted app server, Docker runtime, public URL, and GitHub App webhooks | [App Server Settings](App-Server-Settings)                       |
+| Configure `.github/git-vibe.yml`, AI profiles, stage routing, and tests            | [Configuration](Configuration)                                   |
+| Learn the `/git-vibe` commands and labels                                          | [Commands and Labels](Commands-and-Labels)                       |
+| Understand bug, feature, implementation, and PR feedback flows                     | [Workflows and Lifecycle](Workflows-and-Lifecycle)               |
+| Scope tokens and understand trust boundaries                                       | [Security and Permissions](Security-and-Permissions)             |
+| Run, monitor, and troubleshoot the app server                                      | [Operations and Troubleshooting](Operations-and-Troubleshooting) |
+| Read developer architecture and internals                                          | [Architecture](Architecture)                                     |
+| Understand AI context, stage schemas, adapters, and tools                          | [AI and Stage Contracts](AI-and-Stage-Contracts)                 |
+| Work on GitVibe itself                                                             | [Development and Testing](Development-and-Testing)               |
 
 ## Endpoint Quick Reference
 
-| Purpose        | Method and path  |
-| -------------- | ---------------- |
-| GitHub webhook | `POST /webhooks` |
-| Health check   | `GET /health`    |
+| Purpose                 | Hosted URL                                   |
+| ----------------------- | -------------------------------------------- |
+| GitHub App installation | `https://github.com/apps/gitvibe-for-github` |
+| GitHub webhook          | `https://git-vibe.markhuang.ai/webhooks`     |
+| Health check            | `https://git-vibe.markhuang.ai/health`       |
 
-Use `https://your-public-gitvibe-url/webhooks` as the GitHub App webhook URL.
-The full app runtime and webhook setup live in
+Repository owners install the hosted GitHub App. App runtime and webhook setup
+details are for GitVibe service operators and live in
 [App Server Settings](App-Server-Settings).
 
 ## Reader Paths
 
-| Reader                | Start here                                 | Then read                                                                                            |
-| --------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| First-time operator   | [Quick Start](Quick-Start)                 | [Repository Settings](Repository-Settings), [App Server Settings](App-Server-Settings)               |
-| Repository maintainer | [Commands and Labels](Commands-and-Labels) | [Workflows and Lifecycle](Workflows-and-Lifecycle)                                                   |
-| App operator          | [App Server Settings](App-Server-Settings) | [Operations and Troubleshooting](Operations-and-Troubleshooting)                                     |
-| Developer             | [Architecture](Architecture)               | [AI and Stage Contracts](AI-and-Stage-Contracts), [Development and Testing](Development-and-Testing) |
+| Reader                      | Start here                                 | Then read                                                                                            |
+| --------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| First-time repository owner | [Quick Start](Quick-Start)                 | [Repository Settings](Repository-Settings), [Security and Permissions](Security-and-Permissions)     |
+| Repository maintainer       | [Commands and Labels](Commands-and-Labels) | [Workflows and Lifecycle](Workflows-and-Lifecycle)                                                   |
+| App operator                | [App Server Settings](App-Server-Settings) | [Operations and Troubleshooting](Operations-and-Troubleshooting)                                     |
+| Developer                   | [Architecture](Architecture)               | [AI and Stage Contracts](AI-and-Stage-Contracts), [Development and Testing](Development-and-Testing) |
 
 ## System Map
 
 ```mermaid
 flowchart LR
-  GH[GitHub issues, discussions, PRs] --> App[Self-hosted GitVibe server]
+  GH[GitHub issues, discussions, PRs] --> App[Hosted GitVibe app server]
   App -->|verify webhook signature| App
   App -->|check actor permission| API[GitHub API]
   App -->|dispatch workflow| WF[Reusable GitVibe workflow]
@@ -68,7 +69,7 @@ merge decisions.
 
 - Setup checklist: [Setup Requirements](Setup-Requirements)
 - Repository settings, secrets, and variables: [Repository Settings](Repository-Settings)
-- App runtime, Docker, and webhooks: [App Server Settings](App-Server-Settings)
+- Hosted app runtime, Docker, and webhooks: [App Server Settings](App-Server-Settings)
 - `.github/git-vibe.yml`: [Configuration](Configuration)
 - Commands and managed labels: [Commands and Labels](Commands-and-Labels)
 - GitHub App permissions and security boundaries: [Security and Permissions](Security-and-Permissions)

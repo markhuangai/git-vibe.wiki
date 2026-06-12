@@ -9,7 +9,7 @@ GitVibe has two configuration surfaces:
 
 ```mermaid
 flowchart TD
-  Env[App runtime env] --> App[Self-hosted app server]
+  Env[Hosted app runtime env] --> App[Hosted app server]
   Vars[GitHub repository variables] --> App
   Vars --> Runner[Reusable workflow runner]
   Yaml[.github/git-vibe.yml] --> Runner
@@ -22,16 +22,17 @@ flowchart TD
 
 Current implementation detail:
 
-| Surface                              | Currently read by          | Effective fields                                                                                                                                      |
-| ------------------------------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| App runtime env                      | `src/app/server.ts`        | `GITHUB_APP_ID`, `GITHUB_WEBHOOK_SECRET`, `GITVIBE_APP_PRIVATE_KEY`, `GITHUB_API_URL`, `GITVIBE_ACTIONS_OIDC_AUDIENCE`, `GITVIBE_DISCUSSION_CATEGORY`, `PORT` |
-| GitHub repository variables          | App and runner             | `GITVIBE_BASE_BRANCH`; deploy workflow also uses `GITVIBE_DISCUSSION_CATEGORY`                                                                        |
-| `.github/git-vibe.yml`               | Runner actions             | `ai`, `tests.commands`, and repository prompt additions by file path                                                                                  |
-| Example-only or planned config shape | Documentation and examples | `permissions`, `labels`, `commands`, `event_delivery` non-webhook modes, community triggers, `external_agents`                                        |
+| Surface                              | Currently read by          | Effective fields                                                                                                                                                              |
+| ------------------------------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hosted app runtime env               | `src/app/server.ts`        | Operator-owned: `GITHUB_APP_ID`, `GITHUB_WEBHOOK_SECRET`, `GITVIBE_APP_PRIVATE_KEY`, `GITHUB_API_URL`, `GITVIBE_ACTIONS_OIDC_AUDIENCE`, `GITVIBE_DISCUSSION_CATEGORY`, `PORT` |
+| GitHub repository variables          | App and runner             | `GITVIBE_BASE_BRANCH`; deploy workflow also uses `GITVIBE_DISCUSSION_CATEGORY`                                                                                                |
+| `.github/git-vibe.yml`               | Runner actions             | `ai`, `tests.commands`, and repository prompt additions by file path                                                                                                          |
+| Example-only or planned config shape | Documentation and examples | `permissions`, `labels`, `commands`, `event_delivery` non-webhook modes, community triggers, `external_agents`                                                                |
 
-The example config includes future-facing sections. Today, the app hard-codes
-the command prefix, managed labels, and trusted permission set. Treat this page
-as the source for implemented config behavior.
+Repository owners do not configure hosted app runtime env. The example config
+includes future-facing sections. Today, the app hard-codes the command prefix,
+managed labels, and trusted permission set. Treat this page as the source for
+implemented config behavior.
 
 ## Minimal Active Runner Config
 
@@ -235,15 +236,15 @@ ai:
 
 MCP rules:
 
-| Shape                            | Meaning                                                                  |
-| -------------------------------- | ------------------------------------------------------------------------ |
-| `ai.mcp.servers.<name>`          | Defines one stdio, HTTP, or SSE MCP server                               |
-| `ai.stages.<stage>.mcp.<name>`   | Enables that MCP server for one stage                                    |
-| `tools: ["tool_name"]`           | Stage-level allowlist for model-callable MCP tools                       |
-| `allow_tools.context`            | Allowlist for deterministic pre-model context calls                      |
-| `context_calls`                  | MCP calls GitVibe runs before the model and injects into prompt context  |
-| `required: false`                | Logs MCP setup or call failures as warnings instead of blocking the run   |
-| `GITVIBE_MCP_ENV_JSON`           | Optional secret bundle used by MCP `from_bundle` credential mappings      |
+| Shape                          | Meaning                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| `ai.mcp.servers.<name>`        | Defines one stdio, HTTP, or SSE MCP server                              |
+| `ai.stages.<stage>.mcp.<name>` | Enables that MCP server for one stage                                   |
+| `tools: ["tool_name"]`         | Stage-level allowlist for model-callable MCP tools                      |
+| `allow_tools.context`          | Allowlist for deterministic pre-model context calls                     |
+| `context_calls`                | MCP calls GitVibe runs before the model and injects into prompt context |
+| `required: false`              | Logs MCP setup or call failures as warnings instead of blocking the run |
+| `GITVIBE_MCP_ENV_JSON`         | Optional secret bundle used by MCP `from_bundle` credential mappings    |
 
 `tools` is an allowlist, not a required capability list. If an allowlisted model
 tool is missing from the MCP server's actual `listTools` result, GitVibe logs a
@@ -337,4 +338,4 @@ environments unless the profile maps them explicitly.
 | `GITVIBE_AI_ENV_JSON must be valid JSON`                              | Secret is malformed                         | Store a JSON object string                                                           |
 | `GITVIBE_AI_ENV_JSON.<key> must be a string`                          | Bundle value is not a string                | Quote or escape the value                                                            |
 | `ai.stages.<stage>.tools includes disallowed tools`                   | Stage requested a tool outside its contract | Use the stage tool list in [Stage Reference](AI-and-Stage-Contracts#stage-reference) |
-| `did not provide allowlisted model tools`                             | MCP server omitted a configured tool name   | Fix the allowlist spelling or ignore the warning if that tool is optional             |
+| `did not provide allowlisted model tools`                             | MCP server omitted a configured tool name   | Fix the allowlist spelling or ignore the warning if that tool is optional            |

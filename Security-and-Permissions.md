@@ -40,7 +40,7 @@ The registered App needs these repository permissions:
 
 | Permission    | Access         | Required for                                            |
 | ------------- | -------------- | ------------------------------------------------------- |
-| Actions       | Read and write | Workflow dispatch and workflow run lookup              |
+| Actions       | Read and write | Workflow dispatch and workflow run lookup               |
 | Checks        | Read-only      | Verifying GitHub Actions OIDC jobs before token minting |
 | Contents      | Read and write | Branches, commits, repository contents, and workflows   |
 | Discussions   | Read and write | Optional Discussion-backed feature workflows            |
@@ -63,12 +63,12 @@ scoped token profiles:
 
 ## Token Placement
 
-| Token or secret           | Store in                         | Never store in                                                |
-| ------------------------- | -------------------------------- | ------------------------------------------------------------- |
-| `GITVIBE_APP_PRIVATE_KEY` | App runtime env or deploy secret | Consumer repositories, `.github/git-vibe.yml`, comments, logs |
-| `GITVIBE_AI_ENV_JSON`     | Repository or organization secret | Repository files                                             |
-| `GITHUB_WEBHOOK_SECRET`   | App runtime env                  | Repository files                                              |
-| `WEBHOOK_SECRET`          | Repository secret for app deploy workflow | Repository files                                      |
+| Token or secret           | Store in                                         | Never store in                                                |
+| ------------------------- | ------------------------------------------------ | ------------------------------------------------------------- |
+| `GITVIBE_APP_PRIVATE_KEY` | Hosted app operator runtime env or deploy secret | Consumer repositories, `.github/git-vibe.yml`, comments, logs |
+| `GITVIBE_AI_ENV_JSON`     | Repository or organization secret                | Repository files                                              |
+| `GITHUB_WEBHOOK_SECRET`   | Hosted app operator runtime env                  | Repository files                                              |
+| `WEBHOOK_SECRET`          | Hosted app deploy workflow secret                | Repository files                                              |
 
 Runner logging redacts values from `GITVIBE_AI_ENV_JSON` and sensitive
 environment variable names. Do not rely on redaction as a substitute for narrow

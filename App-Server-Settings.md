@@ -1,5 +1,9 @@
 # App Server Settings
 
+This page is for GitVibe service operators. Repository owners using hosted
+GitVibe do not run this app server, configure Docker Compose, manage the GitHub
+App private key, or register webhooks.
+
 This page covers settings that live on the hosted GitVibe app server: Docker
 Compose, runtime environment variables, public routes, and GitHub App webhook
 setup.
@@ -20,12 +24,12 @@ flowchart LR
 
 The app accepts these public routes:
 
-| Purpose                         | Method and path       |
-| ------------------------------- | --------------------- |
-| Health check                    | `GET /health`         |
-| GitHub App webhook              | `POST /webhooks`      |
-| Actions hosted token exchange   | `POST /actions/token` |
-| Codex auth bundle write-back    | `POST /actions/codex-auth` |
+| Purpose                       | Method and path            |
+| ----------------------------- | -------------------------- |
+| Health check                  | `GET /health`              |
+| GitHub App webhook            | `POST /webhooks`           |
+| Actions hosted token exchange | `POST /actions/token`      |
+| Codex auth bundle write-back  | `POST /actions/codex-auth` |
 
 All other routes return `404`.
 
@@ -34,15 +38,15 @@ All other routes return `404`.
 The app reads environment variables from the process or container. It does not
 read `.github/git-vibe.yml`.
 
-| Environment variable          | Required | Default                                      | Purpose                                                    |
-| ----------------------------- | -------- | -------------------------------------------- | ---------------------------------------------------------- |
-| `GITHUB_APP_ID`               | Yes      | None                                         | Registered GitHub App ID                                   |
-| `GITHUB_WEBHOOK_SECRET`       | Yes      | None                                         | GitHub App webhook secret used to verify signatures        |
-| `GITVIBE_APP_PRIVATE_KEY`     | Yes      | None                                         | Private key generated for the registered GitHub App        |
-| `GITHUB_API_URL`              | No       | `https://api.github.com`                     | GitHub API base URL                                        |
-| `GITVIBE_ACTIONS_OIDC_AUDIENCE` | No     | `https://git-vibe.markhuang.ai/actions/token` | Audience used for GitHub Actions OIDC token exchange       |
-| `GITVIBE_DISCUSSION_CATEGORY` | No       | `Ideas`                                      | Preferred Discussion category for feature issue conversion |
-| `PORT`                        | No       | `3000`                                       | HTTP listen port inside the app process                    |
+| Environment variable            | Required | Default                                       | Purpose                                                                                           |
+| ------------------------------- | -------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `GITHUB_APP_ID`                 | Yes      | None                                          | Registered GitHub App ID                                                                          |
+| `GITHUB_WEBHOOK_SECRET`         | Yes      | None                                          | GitHub App webhook secret used to verify signatures                                               |
+| `GITVIBE_APP_PRIVATE_KEY`       | Yes      | None                                          | Private key generated for the registered GitHub App; GitHub-downloaded RSA PEM keys are supported |
+| `GITHUB_API_URL`                | No       | `https://api.github.com`                      | GitHub API base URL                                                                               |
+| `GITVIBE_ACTIONS_OIDC_AUDIENCE` | No       | `https://git-vibe.markhuang.ai/actions/token` | Audience used for GitHub Actions OIDC token exchange                                              |
+| `GITVIBE_DISCUSSION_CATEGORY`   | No       | `Ideas`                                       | Preferred Discussion category for feature issue conversion                                        |
+| `PORT`                          | No       | `3000`                                        | HTTP listen port inside the app process                                                           |
 
 Do not configure `GITVIBE_GITHUB_TOKEN` or `GITHUB_REPOSITORY` for the hosted
 GitHub App path. GitVibe mints short-lived installation tokens from the App
@@ -69,7 +73,9 @@ services:
       GITVIBE_DISCUSSION_CATEGORY: ${GITVIBE_DISCUSSION_CATEGORY:-Ideas}
 ```
 
-Prefer a local uncommitted `.env` file for secrets:
+Prefer a local uncommitted `.env` file for secrets. GitHub App private keys
+downloaded from GitHub commonly start with `-----BEGIN RSA PRIVATE KEY-----`;
+that format is supported.
 
 ```env
 GITHUB_APP_ID=123456
@@ -87,14 +93,14 @@ docker compose up -d --force-recreate
 
 Register or update the GitVibe GitHub App with:
 
-| Setting                                      | Value                                            |
-| -------------------------------------------- | ------------------------------------------------ |
-| Homepage URL                                 | `https://markhuang.ai/manuals/git-vibe`          |
-| Setup URL                                    | `https://markhuang.ai/manuals/git-vibe/repository-settings` |
-| Webhook URL                                  | `https://git-vibe.markhuang.ai/webhooks`         |
-| Callback URL                                 | Blank                                            |
-| Request user authorization during installation | Off                                            |
-| Device flow                                  | Off                                              |
+| Setting                                        | Value                                                       |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| Homepage URL                                   | `https://markhuang.ai/manuals/git-vibe`                     |
+| Setup URL                                      | `https://markhuang.ai/manuals/git-vibe/repository-settings` |
+| Webhook URL                                    | `https://git-vibe.markhuang.ai/webhooks`                    |
+| Callback URL                                   | Blank                                                       |
+| Request user authorization during installation | Off                                                         |
+| Device flow                                    | Off                                                         |
 
 GitHub Apps receive `installation` and `installation_repositories` events by
 default. Subscribe the App to these repository events:
@@ -143,10 +149,10 @@ Discussion availability only when a Discussion-backed feature is used.
 
 The same exact string must exist in both places:
 
-| Place                                       | Value                 |
-| ------------------------------------------- | --------------------- |
-| GitHub App webhook `Secret` field           | Shared webhook secret |
-| Running app env `GITHUB_WEBHOOK_SECRET`     | Same shared secret    |
+| Place                                   | Value                 |
+| --------------------------------------- | --------------------- |
+| GitHub App webhook `Secret` field       | Shared webhook secret |
+| Running app env `GITHUB_WEBHOOK_SECRET` | Same shared secret    |
 
 Use a hex secret to avoid YAML and shell interpolation surprises:
 
@@ -161,10 +167,10 @@ characters, which is a safe practical default.
 
 Expose the app through HTTPS before configuring the GitHub App webhook.
 
-| Purpose             | URL                                      |
-| ------------------- | ---------------------------------------- |
-| Health check        | `https://your-public-gitvibe-url/health` |
-| GitHub App webhook  | `https://your-public-gitvibe-url/webhooks` |
+| Purpose            | URL                                        |
+| ------------------ | ------------------------------------------ |
+| Health check       | `https://your-public-gitvibe-url/health`   |
+| GitHub App webhook | `https://your-public-gitvibe-url/webhooks` |
 
 Check routing:
 

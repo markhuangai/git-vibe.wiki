@@ -1,7 +1,11 @@
 # Operations And Troubleshooting
 
-This page covers running, monitoring, and diagnosing the GitVibe app server and
-workflows.
+This page is for GitVibe service operators. Repository owners using hosted
+GitVibe normally troubleshoot repository secrets, wrapper workflows, labels, and
+AI profiles instead of running the app server.
+
+This page covers running, monitoring, and diagnosing the hosted GitVibe app
+server and workflows.
 
 ## Runtime Paths
 
@@ -84,18 +88,19 @@ flowchart TD
 
 ## Common Symptoms
 
-| Symptom                             | Likely cause                                                              | Check                                                                     |
-| ----------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `GITHUB_WEBHOOK_SECRET is required` | Runtime env missing                                                       | [Runtime Environment](App-Server-Settings#runtime-environment)            |
-| `invalid GitHub signature`          | Webhook secret mismatch                                                   | GitHub webhook secret and app env                                         |
-| Command returns 403                 | Actor is not `write`, `maintain`, or `admin`                              | [Trusted Actor Model](Security-and-Permissions#trusted-actor-model)       |
-| Protected label removed             | Untrusted actor or invalid internal label                                 | [Protected Label Policy](Security-and-Permissions#protected-label-policy) |
-| Approval label removed from issue   | Issue lacks `gvi:investigated`                                            | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)        |
-| Workflow dispatch fails             | GitHub App lacks Actions or workflow access                               | [GitHub App Permissions](Security-and-Permissions#github-app-permissions) |
-| Feature issue conversion fails      | Discussions disabled, category missing, or token lacks Discussions access | [Repository Features](Repository-Settings#repository-features)            |
-| AI profile error                    | Missing stage profile or bundle key                                       | [Config Failure Modes](Configuration#config-failure-modes)                |
-| CLI adapter install fails           | Runner lacks curl, pnpm/Corepack, npm path, or network                    | [Host Checklist](Setup-Requirements#host-checklist)                       |
-| PR feedback blocks immediately      | PR head branch is from another repository                                 | [Security Boundaries](Security-and-Permissions#security-boundaries)       |
+| Symptom                             | Likely cause                                                                      | Check                                                                             |
+| ----------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `GITHUB_WEBHOOK_SECRET is required` | Runtime env missing                                                               | [Runtime Environment](App-Server-Settings#runtime-environment)                    |
+| `invalid GitHub signature`          | Webhook secret mismatch                                                           | GitHub webhook secret and app env                                                 |
+| Command returns 403                 | Actor is not `write`, `maintain`, or `admin`                                      | [Trusted Actor Model](Security-and-Permissions#trusted-actor-model)               |
+| Protected label removed             | Untrusted actor or invalid internal label                                         | [Protected Label Policy](Security-and-Permissions#protected-label-policy)         |
+| Approval label removed from issue   | Issue lacks `gvi:investigated`                                                    | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                |
+| Workflow dispatch fails             | GitHub App lacks Actions or workflow access                                       | [GitHub App Permissions](Security-and-Permissions#github-app-permissions)         |
+| `/actions/token` returns 422        | GitHub App installation has not granted a requested permission, often Checks read | [GitHub App Permissions](Security-and-Permissions#github-app-permissions)         |
+| Feature issue conversion fails      | Discussions disabled, category missing, or token lacks Discussions access         | [Repository Features](Repository-Settings#repository-features)                    |
+| AI profile error                    | Missing stage profile or bundle key                                               | [Config Failure Modes](Configuration#config-failure-modes)                        |
+| CLI adapter install fails           | Runner lacks curl, pnpm/Corepack, npm path, or network                            | [Hosted App Operator Checklist](Setup-Requirements#hosted-app-operator-checklist) |
+| PR feedback blocks immediately      | PR head branch is from another repository                                         | [Security Boundaries](Security-and-Permissions#security-boundaries)               |
 
 ## Workflow Debugging
 

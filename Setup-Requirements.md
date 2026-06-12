@@ -3,12 +3,12 @@
 This page is the preflight checklist. Detailed settings are split by where they
 live:
 
-| Setting area                                                                  | Page                                                 |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------- |
-| GitHub repository features, starter files, secrets, variables, AI bundle | [Repository Settings](Repository-Settings)           |
-| App runtime env, Docker Compose, public URL, and GitHub App webhooks     | [App Server Settings](App-Server-Settings)           |
-| `.github/git-vibe.yml`, AI profiles, stages, tests                       | [Configuration](Configuration)                       |
-| App permissions and trust boundaries                                     | [Security and Permissions](Security-and-Permissions) |
+| Setting area                                                                               | Page                                                 |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| GitHub repository features, starter files, secrets, variables, AI bundle, App installation | [Repository Settings](Repository-Settings)           |
+| Hosted app operator runtime env, Docker Compose, public URL, and GitHub App webhooks       | [App Server Settings](App-Server-Settings)           |
+| `.github/git-vibe.yml`, AI profiles, stages, tests                                         | [Configuration](Configuration)                       |
+| App permissions and trust boundaries                                                       | [Security and Permissions](Security-and-Permissions) |
 
 ## Components
 
@@ -20,9 +20,9 @@ flowchart LR
     Secrets[repo or org secrets]
   end
 
-  subgraph Host[Self-hosted GitVibe host]
+  subgraph Hosted[Hosted GitVibe service]
     Server[GitVibe app server]
-    RuntimeEnv[runtime environment]
+    RuntimeEnv[operator runtime environment]
   end
 
   subgraph GitHub[GitHub]
@@ -44,19 +44,22 @@ flowchart LR
 | ------------------------------------------- | ---------------------------------------------------------------------------- |
 | Issues enabled                              | Repository `Settings -> General -> Features`                                 |
 | Discussions enabled, optional               | Repository `Settings -> General -> Features`                                 |
-| Discussion category exists, default `Ideas` | Required only when using Discussion-backed feature workflows                  |
+| Discussion category exists, default `Ideas` | Required only when using Discussion-backed feature workflows                 |
 | Actions enabled                             | Repository `Settings -> Actions`                                             |
 | Starter files installed                     | `npx git-vibe-setup setup`                                                   |
 | Existing workflow wrappers updated          | `npx git-vibe-setup update`                                                  |
 | Optional prerelease wrapper test            | `npx git-vibe-setup@<setup-version> update --release <git-vibe-release-tag>` |
-| GitHub App installed                        | GitHub App installation page                                                 |
+| Hosted GitVibe GitHub App installed         | [GitVibe for GitHub](https://github.com/apps/gitvibe-for-github)             |
 | Repository secrets created                  | Repository `Settings -> Secrets and variables -> Actions -> Secrets`         |
 | Optional repository variables created       | Repository `Settings -> Secrets and variables -> Actions -> Variables`       |
 
 Exact token and secret settings live in
 [Repository Settings](Repository-Settings).
 
-## Host Checklist
+## Hosted App Operator Checklist
+
+Repository owners using hosted GitVibe do not complete this checklist. It is for
+the GitVibe service operator.
 
 | Requirement                     | Notes                                                                  |
 | ------------------------------- | ---------------------------------------------------------------------- |
@@ -71,15 +74,18 @@ Runtime variables, Compose examples, webhook fields, and routing checks live in
 
 ## Endpoint Checklist
 
+For hosted GitVibe, repository owners use the hosted App and do not configure
+these endpoints themselves.
+
 | Purpose        | Method and path  |
 | -------------- | ---------------- |
 | Health check   | `GET /health`    |
 | GitHub webhook | `POST /webhooks` |
 
-The GitHub webhook Payload URL is:
+The hosted GitHub webhook Payload URL is:
 
 ```text
-https://your-public-gitvibe-url/webhooks
+https://git-vibe.markhuang.ai/webhooks
 ```
 
 ## Setup Checklist
@@ -88,11 +94,10 @@ https://your-public-gitvibe-url/webhooks
 flowchart TD
   A[Install starter files] --> B[Configure .github/git-vibe.yml]
   B --> C[Create repository secrets and variables]
-  C --> D[Start app server]
-  D --> E[Install GitHub App]
-  E --> F[GitHub App webhooks bootstrap labels]
-  F --> G[Run AI smoke test if needed]
-  G --> H[Trigger investigation, validation, or materialization]
+  C --> D[Install hosted GitHub App]
+  D --> E[GitHub App webhooks bootstrap labels]
+  E --> F[Run AI smoke test if needed]
+  F --> G[Trigger investigation, validation, or materialization]
 ```
 
 ## Official Setup Links

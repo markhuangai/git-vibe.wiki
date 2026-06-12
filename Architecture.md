@@ -33,7 +33,7 @@ code on the GitHub runner before executing a stage.
 flowchart LR
   User[Guest or contributor] --> GH[GitHub issues, discussions, PRs]
   Maintainer[Admin, maintain, or write actor] --> GH
-  GH -->|webhook| App[Self-hosted GitVibe app]
+  GH -->|webhook| App[Hosted GitVibe app]
   App -->|verify signature| App
   App -->|check collaborator permission| API[GitHub API]
   App -->|labels, comments, workflow dispatch| API
@@ -62,11 +62,13 @@ sequenceDiagram
   API->>WF: Start Actions run
 ```
 
-The app accepts only:
+The hosted app accepts:
 
 ```text
 GET /health
 POST /webhooks
+POST /actions/token
+POST /actions/codex-auth
 ```
 
 Other routes return `404`.
@@ -116,12 +118,12 @@ flowchart TD
   Polling --> Planned
 ```
 
-| Mode      | Status      | Notes                                                                  |
-| --------- | ----------- | ---------------------------------------------------------------------- |
-| `webhook` | Implemented | Production default; GitHub sends GitHub App webhooks to the app server |
-| `relay`   | Planned     | Intended for tunnel or relay providers                                 |
-| `actions` | Planned     | Intended for no-server receiver workflows                              |
-| `polling` | Planned     | Intended for scheduled GitHub API scans                                |
+| Mode      | Status      | Notes                                                                         |
+| --------- | ----------- | ----------------------------------------------------------------------------- |
+| `webhook` | Implemented | Production default; GitHub sends GitHub App webhooks to the hosted app server |
+| `relay`   | Planned     | Intended for tunnel or relay providers                                        |
+| `actions` | Planned     | Intended for no-server receiver workflows                                     |
+| `polling` | Planned     | Intended for scheduled GitHub API scans                                       |
 
 ## Workflow Dispatch Ref
 

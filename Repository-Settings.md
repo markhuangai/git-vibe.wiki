@@ -4,8 +4,8 @@ This page covers settings that live in the consumer GitHub repository or
 organization: repository features, starter files, secrets, variables, and the AI
 environment bundle.
 
-For app-server runtime variables, GitHub App registration, and webhook routing,
-see [App Server Settings](App-Server-Settings).
+For hosted-service operator runtime variables, GitHub App registration, and
+webhook routing, see [App Server Settings](App-Server-Settings).
 
 ## Repository Features
 
@@ -20,9 +20,9 @@ Enable these features in the consumer repository:
 Create the Discussion category named by `GITVIBE_DISCUSSION_CATEGORY` only when
 you use Discussion-backed feature workflows. The default category is `Ideas`.
 
-Install the GitVibe GitHub App on repositories you want GitVibe to manage.
-Customer repositories do not create repo-level webhooks or a
-`GITVIBE_GITHUB_TOKEN` secret for hosted auth.
+Install [GitVibe for GitHub](https://github.com/apps/gitvibe-for-github) on
+repositories you want GitVibe to manage. Customer repositories do not create
+repo-level webhooks or a `GITVIBE_GITHUB_TOKEN` secret for hosted auth.
 
 ## Starter Files
 

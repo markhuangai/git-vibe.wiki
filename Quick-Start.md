@@ -9,8 +9,7 @@ Use this page when you need to:
 - install the starter files with `git-vibe-setup`,
 - configure `.github/git-vibe.yml`,
 - add required AI secrets and repository variables,
-- run the GitVibe app server,
-- install the GitVibe GitHub App,
+- install the hosted GitVibe GitHub App,
 - run the first GitVibe command or label.
 
 For system design and internals, use the developer guides:
@@ -26,12 +25,7 @@ In the consumer repository:
 - Discussions are enabled only if you want feature refinement or
   materialization from Discussions.
 - You have admin access to install GitHub Apps and create Actions secrets.
-
-On the app host:
-
-- Docker and Docker Compose are installed.
-- The app can be reached from a public HTTPS URL.
-- You have the registered GitHub App ID, private key, and webhook secret.
+- Your organization allows the hosted GitVibe GitHub App installation.
 
 For the full preflight checklist, see
 [Setup Requirements](Setup-Requirements).
@@ -151,82 +145,23 @@ Repository Settings
 
 Read more: [Repository Settings](Repository-Settings).
 
-## 5. Run The App Server
+## 5. Install The Hosted GitHub App
 
-On the host that receives GitHub App webhooks, run the GitVibe app container.
+Install [GitVibe for GitHub](https://github.com/apps/gitvibe-for-github) on
+the repositories you want GitVibe to manage.
 
-Example `.env`:
+Repository owners do not run the app server, register webhooks, create a
+`GITVIBE_GITHUB_TOKEN` PAT secret, or manage GitHub App private keys. Hosted
+GitVibe owns the app server, webhook registration, and short-lived GitHub App
+token exchange.
 
-```env
-GITHUB_APP_ID=123456
-GITHUB_WEBHOOK_SECRET=replace-with-webhook-secret
-GITVIBE_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----..."
-GITVIBE_DISCUSSION_CATEGORY=Ideas
-GITVIBE_IMAGE=ghcr.io/markhuangai/git-vibe:latest
-```
+After installation, GitVibe bootstraps managed labels from GitHub App
+installation and repository events.
 
-Start or recreate the app:
+Read more: [Repository Settings](Repository-Settings#repository-features) and
+[Security and Permissions](Security-and-Permissions#github-app-permissions).
 
-```bash
-docker compose up -d --force-recreate
-```
-
-Check local health:
-
-```bash
-curl http://localhost:3000/health
-```
-
-Expected response:
-
-```json
-{ "ok": true }
-```
-
-Check public health after configuring your reverse proxy, tunnel, or load
-balancer:
-
-```bash
-curl https://your-public-gitvibe-url/health
-```
-
-Read more: [App Server Settings](App-Server-Settings#docker-compose).
-
-## 6. Install The GitHub App
-
-Register or update the GitVibe GitHub App with:
-
-```text
-Homepage URL: https://markhuang.ai/manuals/git-vibe
-Setup URL: https://markhuang.ai/manuals/git-vibe/repository-settings
-Webhook URL: https://git-vibe.markhuang.ai/webhooks
-Callback URL: blank
-Request user authorization during installation: off
-Device flow: off
-```
-
-GitHub Apps receive installation events by default. Subscribe the App to the
-repository events GitVibe handles:
-
-```text
-Issues
-Issue comments
-Sub-issues
-Discussions
-Discussion comments
-Pull requests
-Pull request reviews
-Workflow job
-Workflow run
-```
-
-Install the App on the repositories you want GitVibe to manage. Customer
-repositories do not create repo-level webhooks or `GITVIBE_GITHUB_TOKEN`
-secrets.
-
-Read more: [App Server Settings](App-Server-Settings#github-app-settings).
-
-## 7. Run The First GitVibe Action
+## 6. Run The First GitVibe Action
 
 Start with a read-only or planning-oriented action:
 
