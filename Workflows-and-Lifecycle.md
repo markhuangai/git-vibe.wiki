@@ -146,6 +146,14 @@ pull request. Required fixes are posted on the PR and can be handled by
 `address-feedback.yml`; `develop.yml` does not wait for review to pass before PR
 creation.
 
+GitVibe reconciles its own inline review findings across review runs. Inline
+findings carry a hidden `git-vibe:review-finding` id marker. When the same issue
+still applies, the next review reuses that `finding_id` and GitVibe replies to
+the existing thread instead of opening a duplicate inline comment. When a
+completed, non-blocked review no longer reports a prior GitVibe finding, GitVibe
+replies that the finding is outdated and resolves the thread. Blocked review
+outputs do not mark prior findings outdated.
+
 For role-group review, GitVibe plans matrix members, runs member jobs, and then
 uses one finalizer to synthesize a single `review-matrix.v1` result. The
 finalizer receives configured role definitions and successful role outputs. It

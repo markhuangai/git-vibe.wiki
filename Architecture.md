@@ -82,7 +82,7 @@ Other routes return `404`.
 | Actor authorization  | Accepts trusted actors with `write`, `maintain`, or `admin` repository permission               |
 | Feature issue intake | Converts feature issue forms into linked Discussions when possible                              |
 | Command dispatch     | Handles `/git-vibe investigate`, `/git-vibe materialize`, and `/git-vibe address-feedback`      |
-| Label dispatch       | Handles `git-vibe:investigate`, `git-vibe:validate`, `git-vibe:approved`, and `git-vibe:review` |
+| Label dispatch       | Handles protected labels, including `git-vibe:accept-risk`                                      |
 | PR feedback dispatch | Handles trusted `changes_requested` reviews                                                     |
 | PR state tracking    | Marks trusted approvals and merged GitVibe PRs                                                  |
 

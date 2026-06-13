@@ -47,6 +47,7 @@ The registered App needs these repository permissions:
 | Issues        | Read and write | Issues, comments, assignees, labels, and milestones     |
 | Pull requests | Read and write | Pull requests, comments, labels, and review workflows   |
 | Secrets       | Read and write | Updating `GITVIBE_AI_ENV_JSON` after Codex auth refresh |
+| Variables     | Read-only      | Reading repository workflow dispatch settings           |
 | Workflows     | Read and write | Updating GitHub Actions workflow files                  |
 
 The app server does not hand out that full permission set to runners. It uses
@@ -54,6 +55,7 @@ scoped token profiles:
 
 | Profile                 | Scope                                      |
 | ----------------------- | ------------------------------------------ |
+| `server`                | Webhook orchestration and dispatch config  |
 | `runner-read`           | Read-only runner stages and matrix members |
 | `runner-status-write`   | Comments, labels, and stage status writes  |
 | `runner-workflow-write` | Review matrix dispatch                     |
@@ -155,6 +157,12 @@ GitVibe result:
    downstream jobs continue.
 5. For pull requests, the acceptance is also bound to the current head SHA. A
    changed head requires a fresh acceptance.
+
+For blocked pull request reviews, GitVibe reruns `review.yml`, removes stale PR
+review state, and applies `gvi:reviewing` while the accepted-risk review is
+running. If GitHub cannot return a workflow run id or GitVibe cannot record
+run-bound metadata, the app removes `git-vibe:accept-risk` and posts an audit
+comment instead of treating the label itself as authority.
 
 The downstream review-matrix synthesizer does not need the security-review
 blocked result as input. After accepted-risk metadata has been consumed, GitVibe

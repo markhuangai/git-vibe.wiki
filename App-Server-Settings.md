@@ -130,10 +130,13 @@ The App needs these repository permissions:
 | Issues        | Read and write |
 | Pull requests | Read and write |
 | Secrets       | Read and write |
+| Variables     | Read-only      |
 | Workflows     | Read and write |
 
 `Secrets` write is used only for hosted Codex auth bundle write-back when a
 `cli-codex` profile uses `auth_json.from_bundle`.
+`Variables` read is used for repository workflow dispatch settings such as
+`GITVIBE_BASE_BRANCH`.
 
 ## Repository Installation
 

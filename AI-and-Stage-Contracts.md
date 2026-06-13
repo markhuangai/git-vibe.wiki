@@ -166,6 +166,20 @@ The exact required fields differ by stage. Schema files live in:
 schemas/stages/
 ```
 
+`review-matrix.v1` may include `inline_comments` for blocking findings that can
+be anchored to exact pull request diff lines. Each item must include `path`,
+`line`, and `body`; `start_line`, `side`, `severity`, and `finding_id` are
+optional. `finding_id` is a stable review finding key and must match
+`^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$` when supplied. GitVibe rejects duplicate
+resolved finding IDs in one review result because reconciliation uses that key to
+match current findings to prior GitVibe review threads.
+
+When an existing GitVibe inline review comment has a hidden
+`git-vibe:review-finding id=...` marker and the same issue still applies, the
+review output should reuse that id in `inline_comments[].finding_id`. Do not copy
+hidden markers into the visible `body`; GitVibe writes and strips those markers
+itself.
+
 The runner writes result JSON files to the Actions runner temp directory, for
 example:
 
