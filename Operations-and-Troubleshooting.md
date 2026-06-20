@@ -99,7 +99,7 @@ flowchart TD
 | `/actions/token` returns 422        | GitHub App installation has not granted a requested permission, often Checks read | [GitHub App Permissions](Security-and-Permissions#github-app-permissions)         |
 | Feature issue conversion fails      | Discussions disabled, category missing, or token lacks Discussions access         | [Repository Features](Repository-Settings#repository-features)                    |
 | AI profile error                    | Missing stage profile or bundle key                                               | [Config Failure Modes](Configuration#config-failure-modes)                        |
-| CLI adapter install fails           | Runner lacks curl, pnpm/Corepack, npm path, or network                            | [Hosted App Operator Checklist](Setup-Requirements#hosted-app-operator-checklist) |
+| SDK adapter setup fails             | Runner lacks Node, pnpm/Corepack, npm path, or network                            | [Hosted App Operator Checklist](Setup-Requirements#hosted-app-operator-checklist) |
 | PR feedback blocks immediately      | PR head branch is from another repository                                         | [Security Boundaries](Security-and-Permissions#security-boundaries)               |
 
 ## Workflow Debugging
@@ -123,12 +123,10 @@ result said. Durable GitHub comments are rendered from the validated result.
 ```mermaid
 flowchart LR
   A[AI failure] --> B{Adapter}
-  B -->|ai-sdk-agentool| C[Check bundle api_key/base_url/model]
-  B -->|cli-codex| D[Check CODEX_AUTH_JSON or CODEX_HOME]
-  B -->|cli-claude-code| E[Check profile env mappings]
+  B -->|codex-sdk| C[Check CODEX_AUTH_JSON and isolated CODEX_HOME setup]
+  B -->|claude-code-sdk| D[Check profile env mappings]
   C --> F[Run AI smoke workflow]
   D --> F
-  E --> F
 ```
 
 The AI smoke workflow is documented in

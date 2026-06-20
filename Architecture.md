@@ -39,7 +39,7 @@ flowchart LR
   App -->|labels, comments, workflow dispatch| API
   API --> WF[GitHub Actions workflow]
   WF --> Runner[GitVibe runner action]
-  Runner --> AI[AI SDK, Codex CLI, or Claude Code]
+  Runner --> AI[Codex SDK or Claude Code SDK]
   Runner --> Checkout[repository checkout]
   Runner -->|comments, labels, commits, PRs| API
 ```
@@ -96,7 +96,7 @@ App runtime values are listed in
 | Config loading       | Reads `.github/git-vibe.yml` from the consumer workspace                              |
 | Context assembly     | Builds issue, discussion, or PR context packets                                       |
 | Prompt rendering     | Combines GitVibe prompts, repository prompt additions, schema, and context            |
-| AI execution         | Routes to `ai-sdk-agentool`, `cli-codex`, or `cli-claude-code`                        |
+| AI execution         | Routes to `codex-sdk` or `claude-code-sdk` profiles                                    |
 | Validation           | Validates stage output against JSON Schema                                            |
 | Deterministic writes | Applies label transitions, shared branch updates, PR creation, comments, and handoffs |
 | Artifacts            | Writes context and result JSON files under the runner temp directory                  |

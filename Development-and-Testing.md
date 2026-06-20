@@ -93,14 +93,16 @@ output. Composite actions build runner bundles before stage execution.
 
 Use the `AI smoke test` workflow after runner/provider setup.
 
-| Smoke path  | Input             | Purpose                                             |
-| ----------- | ----------------- | --------------------------------------------------- |
-| Local proxy | `run-local-proxy` | Verifies AI SDK plus `agentool` provider config     |
-| Codex CLI   | `run-codex`       | Verifies Codex CLI install/auth and schema output   |
-| Claude Code | `run-claude-code` | Verifies Claude Code install/auth and schema output |
+| Smoke path      | Input             | Purpose                                          |
+| --------------- | ----------------- | ------------------------------------------------ |
+| Codex SDK       | `run-codex`       | Verifies Codex SDK auth/config and schema output |
+| Claude Code SDK | `run-claude-code` | Verifies Claude Code SDK env and schema output   |
 
 All smoke paths read `GITVIBE_AI_ENV_JSON`. Bundle details are in
 [Secret Bundle Shape](Configuration#secret-bundle-shape).
+Claude Code SDK smoke tests run on Linux or macOS runners only. The workflow
+resolves the SDK native Claude Code executable first and falls back to
+Anthropic's shell installer when no executable is available.
 
 ## Source Change Boundaries
 
@@ -148,8 +150,8 @@ The test suite covers:
 - Context assembly.
 - Result comments and hidden markers.
 - Shared branch updates, PR creation, PR review, and PR feedback loops.
-- CLI adapter setup and auth preflight.
-- AI SDK logging, retries, output validation, and compaction.
+- SDK adapter setup and auth preflight.
+- AI SDK logging, retries, and output validation.
 
 Use focused tests for narrow changes and broaden tests when touching shared
 behavior, stage contracts, or GitHub write paths.

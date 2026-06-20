@@ -66,10 +66,11 @@ To refresh existing GitVibe wrapper workflows after upgrading
 npx git-vibe-setup update
 ```
 
-`update` rewrites only `.github/workflows/*.yml` GitVibe wrapper files and
-pins them to the latest stable GitVibe release. It does not change
-`.github/git-vibe.yml`, `.git-vibe`, secrets, or variables, and it refuses to
-overwrite same-named workflow files that do not look like GitVibe wrappers.
+`update` migrates supported `.github/git-vibe.yml` settings in place, rewrites
+`.github/workflows/*.yml` GitVibe wrapper files, and pins them to the latest
+stable GitVibe release. It does not change `.git-vibe`, secrets, or variables,
+and it refuses to overwrite same-named workflow files that do not look like
+GitVibe wrappers.
 
 For prerelease testing, use a `git-vibe-setup` version that supports release
 selection and pin an exact GitVibe release tag:
@@ -115,18 +116,23 @@ Repository Settings
 
 Required for AI stages:
 
-| Secret                | Value                                                                     |
-| --------------------- | ------------------------------------------------------------------------- |
-| `GITVIBE_AI_ENV_JSON` | JSON object with AI provider keys, endpoint values, and optional CLI auth |
+| Secret                | Value                                                                    |
+| --------------------- | ------------------------------------------------------------------------ |
+| `GITVIBE_AI_ENV_JSON` | JSON object with AI provider keys, endpoint values, and optional SDK auth |
 
 Minimal `GITVIBE_AI_ENV_JSON`:
 
 ```json
 {
   "GITVIBE_AI_API_KEY": "your-provider-key",
-  "GITVIBE_AI_BASE_URL": "https://api.provider.example/v1"
+  "GITVIBE_AI_BASE_URL": "https://api.provider.example/v1",
+  "CODEX_AUTH_JSON": "<escaped ~/.codex/auth.json>"
 }
 ```
+
+If you remove Codex SDK profiles from `.github/git-vibe.yml`, `CODEX_AUTH_JSON`
+is not required. When it is used, store escaped `auth.json` contents, for
+example `jq -Rs . < ~/.codex/auth.json`.
 
 Optional repository variables:
 

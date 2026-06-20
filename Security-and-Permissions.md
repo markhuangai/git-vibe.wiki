@@ -96,22 +96,25 @@ Trusted actors can:
 Untrusted actors can still report bugs, participate in Discussions, and leave PR
 feedback. They cannot start write automation.
 
-## CLI Adapter Risk
+## SDK Adapter Risk
 
-`cli-codex` and `cli-claude-code` run fixed non-interactive commands with native
-permission prompts bypassed. Use them only on dedicated runners with:
+`codex-sdk` and `claude-code-sdk` run non-interactive AI stages with permission
+bypass appropriate for GitVibe's deterministic runner. Use them only on
+dedicated Linux or macOS runners with:
 
 - Hosted GitHub App token exchange instead of long-lived repository PATs.
 - No unnecessary host mounts.
 - No unrelated secrets.
 - Controlled network and filesystem access appropriate for the repository.
 
-GitVibe prompts CLI adapters to treat web access as read-only research and avoid
+GitVibe prompts SDK adapters to treat web access as read-only research and avoid
 forms, uploads, state-changing requests, and suspicious downloads. That prompt is
 not a substitute for runner-level egress controls.
 
-Use `ai-sdk-agentool` profiles for hosted provider execution when a repository
-does not need CLI-native behavior.
+Removed local proxy, Agentool, and direct CLI adapters are migrated by
+`git-vibe-setup update` where possible, but runtime execution supports only SDK
+profiles.
+Windows runners are not supported.
 
 ## Protected Label Policy
 

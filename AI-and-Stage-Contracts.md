@@ -67,11 +67,10 @@ first, then deterministic code decides what to write.
 
 ## AI Adapters
 
-| Adapter           | Execution                                                            | Auth source                                           |
-| ----------------- | -------------------------------------------------------------------- | ----------------------------------------------------- |
-| `ai-sdk-agentool` | Vercel AI SDK with `agentool` tools and output validator             | `GITVIBE_AI_ENV_JSON` bundle values mapped by profile |
-| `cli-codex`       | Fixed `codex exec` command with schema output and final message file | `auth_json.from_bundle` or pre-seeded Codex auth      |
-| `cli-claude-code` | Fixed `claude -p` command with stream JSON output and strict schema  | Profile `env` mapping from bundle or literals         |
+| Adapter           | Execution                                                                      | Auth source                                      |
+| ----------------- | ------------------------------------------------------------------------------ | ------------------------------------------------ |
+| `codex-sdk`       | OpenAI Codex SDK with isolated `CODEX_HOME` and JSON schema output validation  | `auth_json.from_bundle` or explicit profile env |
+| `claude-code-sdk` | Claude Code SDK with JSON schema output, no session persistence, and MCP config | Profile `env` mapping from bundle or literals    |
 
 Adapter profile examples live in [AI Profiles](Configuration#ai-profiles).
 
@@ -141,9 +140,9 @@ them, but `web-search` still requires an external search backend before it can
 return general internet results.
 
 Legacy `ai.security.web.allowed_domains` config is accepted as a no-op for
-compatibility. It no longer gates `web-fetch`, `web-search`, or CLI-native web
-tools. Prompt guidance is not a network boundary; use runner or network egress
-controls when a repository needs strict web isolation.
+compatibility. It no longer gates `web-fetch`, `web-search`, or runtime-native
+web tools from AI runtimes. Prompt guidance is not a network boundary; use
+runner or network egress controls when a repository needs strict web isolation.
 
 ## Structured Output
 

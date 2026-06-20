@@ -41,43 +41,55 @@ version: 1
 
 ai:
   profiles:
-    local_proxy:
-      adapter: ai-sdk-agentool
-      provider:
-        type: openai-compatible
-        model: glm-5
-        base_url:
-          from_bundle: GITVIBE_AI_BASE_URL
-        api_key:
+    codex_sdk:
+      adapter: codex-sdk
+      auth_json:
+        from_bundle: CODEX_AUTH_JSON
+      model: gpt-5.3-codex
+      reasoning:
+        effort: high
+        summary: concise
+    claude_code:
+      adapter: claude-code-sdk
+      env:
+        ANTHROPIC_API_KEY:
           from_bundle: GITVIBE_AI_API_KEY
+        ANTHROPIC_BASE_URL:
+          from_bundle: GITVIBE_AI_BASE_URL
+        ANTHROPIC_DEFAULT_OPUS_MODEL: kimi-k2.5
+        ANTHROPIC_DEFAULT_SONNET_MODEL: kimi-k2.5
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: kimi-k2.5
+        ANTHROPIC_MODEL: opus
+        CLAUDE_CODE_SUBAGENT_MODEL: opus
+      model: opus
       reasoning:
         effort: high
   role_groups:
     review_gate:
-      synthesizer: local_proxy
+      synthesizer: codex_sdk
       parallel: 2
       roles:
         - role: correctness.md
-          profile: local_proxy
+          profile: claude_code
         - role: security.md
-          profile: local_proxy
+          profile: claude_code
         - role: maintainability.md
-          profile: local_proxy
+          profile: claude_code
   stages:
     investigate:
       role_group: review_gate
     validate:
       role_group: review_gate
     materialize:
-      profile: local_proxy
+      profile: codex_sdk
     implement:
-      profile: local_proxy
+      profile: codex_sdk
     review-matrix:
       role_group: review_gate
     create-pr:
-      profile: local_proxy
+      profile: codex_sdk
     address-pr-feedback:
-      profile: local_proxy
+      profile: codex_sdk
 
 tests:
   commands: []
@@ -99,51 +111,56 @@ ai:
 
 Common fields:
 
-| Field                   | Required                     | Notes                                                                                                 |
-| ----------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `enabled`               | No                           | Present in examples; current runner enforces `enabled` on stage config, not profile config            |
-| `adapter`               | No                           | Defaults to `ai-sdk-agentool`; supported values are `ai-sdk-agentool`, `cli-codex`, `cli-claude-code` |
-| `model`                 | Required for CLI adapters    | Model name passed to Codex or Claude Code                                                             |
-| `provider.model`        | Required for AI SDK profiles | Model name for `ai-sdk-agentool`                                                                      |
-| `reasoning.effort`      | No                           | Passed to adapters that support reasoning effort                                                      |
-| `reasoning.summary`     | No                           | Used by `cli-codex`                                                                                   |
-| `context_window_tokens` | No                           | Per-profile context window used for usage logging and compaction                                      |
-| `provider_options`      | No                           | Adapter/provider-specific passthrough                                                                 |
+| Field               | Required                  | Notes                                                                                      |
+| ------------------- | ------------------------- | ------------------------------------------------------------------------------------------ |
+| `enabled`           | No                        | Present in examples; current runner enforces `enabled` on stage config, not profile config |
+| `adapter`           | Yes                       | Supported values are `codex-sdk` and `claude-code-sdk`                                     |
+| `model`             | Yes                       | Model name passed to the selected SDK adapter                                               |
+| `auth_json`         | For bundled Codex auth    | `codex-sdk` can read `auth_json.from_bundle` and write refreshed auth back                 |
+| `env`               | Adapter/profile specific  | Environment values passed to the SDK, with `from_bundle` support                           |
+| `reasoning.effort`  | No                        | Passed to adapters that support reasoning effort                                           |
+| `reasoning.summary` | No                        | Used by `codex-sdk` as model reasoning summary                                             |
+| `provider_options`  | No                        | Preserved for compatibility; only adapter-supported fields have runtime effect              |
 
-### AI SDK Profile
+### Claude Code SDK Profile
 
 ```yaml
 ai:
   profiles:
-    local_proxy:
-      adapter: ai-sdk-agentool
-      provider:
-        type: openai-compatible # openai | anthropic | openai-compatible
-        model: glm-5
-        base_url:
-          from_bundle: GITVIBE_AI_BASE_URL
-        api_key:
+    claude_code:
+      adapter: claude-code-sdk
+      env:
+        ANTHROPIC_API_KEY:
           from_bundle: GITVIBE_AI_API_KEY
+        ANTHROPIC_BASE_URL:
+          from_bundle: GITVIBE_AI_BASE_URL
+        ANTHROPIC_DEFAULT_OPUS_MODEL: kimi-k2.5
+        ANTHROPIC_DEFAULT_SONNET_MODEL: kimi-k2.5
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: kimi-k2.5
+        ANTHROPIC_MODEL: opus
+        CLAUDE_CODE_SUBAGENT_MODEL: opus
+      model: opus
       reasoning:
         effort: high
-      generation:
-        temperature: 0.2
 ```
 
 Rules:
 
-- `provider.api_key.from_bundle` is required.
-- `provider.base_url.from_bundle` is required for `openai-compatible`.
-- `provider.base_url.from_bundle` is optional for native `openai`.
-- `anthropic` profiles use the Anthropic AI SDK provider.
+- `env` entries may be literals or `{ from_bundle: KEY }` mappings from
+  `GITVIBE_AI_ENV_JSON`.
+- GitVibe calls the Claude Code SDK with a separate system prompt, user prompt,
+  strict JSON schema output format, permission bypass, no session persistence,
+  and isolated MCP configuration.
+- `reasoning.effort` supports Claude Code SDK effort values such as `high`,
+  `xhigh`, and `max`.
 
-### Codex CLI Profile
+### Codex SDK Profile
 
 ```yaml
 ai:
   profiles:
-    codex_cli:
-      adapter: cli-codex
+    codex_sdk:
+      adapter: codex-sdk
       auth_json:
         from_bundle: CODEX_AUTH_JSON
       model: gpt-5.3-codex
@@ -152,34 +169,29 @@ ai:
         summary: concise
 ```
 
-GitVibe runs `codex exec` with fixed non-interactive arguments. Profile config
-chooses model, auth source, and reasoning settings; it does not override the
-command.
+GitVibe creates an isolated `CODEX_HOME` for each `codex-sdk` run and calls the
+Codex SDK with schema output validation. The adapter combines GitVibe's rendered
+system and user prompts into the prompt passed to the Codex thread.
 
 When `auth_json.from_bundle` is used, GitVibe can write refreshed Codex auth
 back to `GITVIBE_AI_ENV_JSON`. That path requires the GitHub App `Secrets`
 permission listed in
 [GitHub App Permissions](Security-and-Permissions#github-app-permissions).
 
-### Claude Code Profile
+### Legacy Adapter Migration
 
-```yaml
-ai:
-  profiles:
-    claude_code:
-      adapter: cli-claude-code
-      env:
-        CLAUDE_CODE_OAUTH_TOKEN:
-          from_bundle: CLAUDE_OAUTH_TOKEN
-      model: opus
-      bare: false
-      reasoning:
-        effort: xhigh
-```
+`git-vibe-setup update` migrates removed adapter names in existing
+`.github/git-vibe.yml` files:
 
-GitVibe runs `claude -p` with a strict JSON schema, stream JSON output, and
-non-interactive permission bypass. Use dedicated trusted runners for CLI
-profiles.
+- `ai-sdk-agentool` -> `claude-code-sdk`
+- `cli-claude-code` -> `claude-code-sdk`
+- `cli-codex` -> `codex-sdk`
+
+For `ai-sdk-agentool` profiles, the migration preserves the profile name, moves
+`provider.api_key` and `provider.base_url` into Claude environment mappings,
+copies `provider.model` into the Claude default model env values, sets
+`model: opus`, and removes Agentool-only provider fields. Runtime fallback for
+removed adapters is not supported.
 
 ## Stage Routing
 
@@ -189,18 +201,17 @@ Stages live under:
 ai:
   stages:
     investigate:
-      profile: local_proxy
+      profile: codex_sdk
 ```
 
 Routing rules:
 
-| Shape                         | Meaning                                                        |
-| ----------------------------- | -------------------------------------------------------------- |
-| `profile: local_proxy`        | Use one profile                                                |
-| `role_group: review_gate`     | Run configured role jobs in parallel and synthesize one result |
-| `fallback_profile: codex_cli` | Optional fallback for single-profile execution                 |
-| `enabled: false`              | Stage errors as disabled                                       |
-| `tools: [...]`                | Restrict tools to a subset allowed by the stage definition     |
+| Shape                     | Meaning                                                        |
+| ------------------------- | -------------------------------------------------------------- |
+| `profile: codex_sdk`      | Use one profile                                                |
+| `role_group: review_gate` | Run configured role jobs in parallel and synthesize one result |
+| `enabled: false`          | Stage errors as disabled                                       |
+| `tools: [...]`            | Restrict tools to a subset allowed by the stage definition     |
 
 A stage cannot define both `profile` and `role_group`. `role_group` is allowed
 only for read-only stages: `investigate`, `validate`, and `review-matrix`.
@@ -278,11 +289,10 @@ Supported budget keys include:
 | `ai.budgets.feedback_max_turns`          | `120`    | PR feedback workflow input default                |
 | `ai.budgets.validation_repair_attempts`  | `3`      | Repair attempts after validation command failures |
 | `ai.budgets.validation_repair_max_turns` | `45`     | AI turns per validation repair                    |
-| `ai.budgets.max_context_window_tokens`   | `200000` | AI SDK context compaction window                  |
+| `ai.budgets.max_context_window_tokens`   | `200000` | Context budget used during prompt assembly        |
 
-Workflow inputs own many runtime budgets. The config budget currently used
-directly by code is `ai.budgets.max_context_window_tokens`; validation repair
-defaults are also passed through workflow/action inputs.
+Workflow inputs own many runtime budgets. Validation repair defaults are passed
+through workflow/action inputs.
 
 ## Repository Prompt Additions
 
@@ -314,8 +324,7 @@ a string:
 {
   "GITVIBE_AI_API_KEY": "...",
   "GITVIBE_AI_BASE_URL": "https://api.provider.example/v1",
-  "CODEX_AUTH_JSON": "{\"tokens\":[]}",
-  "CLAUDE_OAUTH_TOKEN": "..."
+  "CODEX_AUTH_JSON": "<escaped ~/.codex/auth.json>"
 }
 ```
 
@@ -325,8 +334,8 @@ Profiles read bundle values through:
 from_bundle: GITVIBE_AI_API_KEY
 ```
 
-GitVibe removes sensitive environment variables from child CLI process
-environments unless the profile maps them explicitly.
+GitVibe passes only explicitly mapped profile environment values plus the
+adapter-required isolated runtime environment.
 
 ## Config Failure Modes
 

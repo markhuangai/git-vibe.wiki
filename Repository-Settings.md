@@ -59,10 +59,10 @@ npx git-vibe-setup update
 ```
 
 The update command fetches `examples/consumer` from the latest stable GitVibe
-release, rewrites only `.github/workflows/*.yml` GitVibe wrapper files, and pins
-them to that release. It does not update `.github/git-vibe.yml`, `.git-vibe`,
-secrets, or variables, and it refuses to overwrite workflow files that do not
-look like GitVibe wrappers.
+release, migrates supported `.github/git-vibe.yml` settings in place, rewrites
+`.github/workflows/*.yml` GitVibe wrapper files, and pins them to that release.
+It does not update `.git-vibe`, secrets, or variables, and it refuses to
+overwrite workflow files that do not look like GitVibe wrappers.
 
 For prerelease testing, use a `git-vibe-setup` version that supports release
 selection and pin the exact GitVibe release tag:
@@ -98,7 +98,7 @@ Repository Settings -> Secrets and variables -> Actions -> Secrets
 
 | Secret                | Required          | Value                                                                     |
 | --------------------- | ----------------- | ------------------------------------------------------------------------- |
-| `GITVIBE_AI_ENV_JSON` | Yes for AI stages | JSON object containing AI provider keys, endpoints, and optional CLI auth |
+| `GITVIBE_AI_ENV_JSON` | Yes for AI stages | JSON object containing AI provider keys, endpoints, and optional SDK auth |
 
 Do not commit these values into `.github/git-vibe.yml` or repository files.
 
@@ -126,7 +126,7 @@ repository variables.
 
 `GITVIBE_AI_ENV_JSON` must be valid JSON. Every value must be a string.
 
-Minimal OpenAI-compatible bundle:
+Minimal Claude Code SDK bundle:
 
 ```json
 {
@@ -135,12 +135,11 @@ Minimal OpenAI-compatible bundle:
 }
 ```
 
-Optional CLI keys:
+Optional Codex SDK auth:
 
 ```json
 {
-  "CODEX_AUTH_JSON": "{\"tokens\":[]}",
-  "CLAUDE_OAUTH_TOKEN": "your-oauth-token"
+  "CODEX_AUTH_JSON": "<escaped ~/.codex/auth.json>"
 }
 ```
 
@@ -150,7 +149,7 @@ For Codex auth JSON, store escaped file contents:
 jq -Rs . < ~/.codex/auth.json
 ```
 
-When a `cli-codex` profile uses `auth_json.from_bundle`, GitVibe can write
+When a `codex-sdk` profile uses `auth_json.from_bundle`, GitVibe can write
 refreshed Codex auth back to `GITVIBE_AI_ENV_JSON` through the hosted GitHub App
 secrets-write path.
 
@@ -161,6 +160,8 @@ Map bundle keys from `.github/git-vibe.yml` profiles. Profile examples live in
 
 Repository settings and secrets only provide access. The runner still needs
 `.github/git-vibe.yml` to know which AI profile and validation commands to use.
+Use Linux or macOS GitHub Actions runners for GitVibe workflows; Windows runners
+are unsupported.
 
 Minimum config checklist:
 

@@ -49,6 +49,7 @@ flowchart LR
 | Starter files installed                     | `npx git-vibe-setup setup`                                                   |
 | Existing workflow wrappers updated          | `npx git-vibe-setup update`                                                  |
 | Optional prerelease wrapper test            | `npx git-vibe-setup@<setup-version> update --release <git-vibe-release-tag>` |
+| Linux or macOS Actions runner               | GitVibe workflows and composite actions do not support Windows runners       |
 | Hosted GitVibe GitHub App installed         | [GitVibe for GitHub](https://github.com/apps/gitvibe-for-github)             |
 | Repository secrets created                  | Repository `Settings -> Secrets and variables -> Actions -> Secrets`         |
 | Optional repository variables created       | Repository `Settings -> Secrets and variables -> Actions -> Variables`       |
@@ -61,13 +62,13 @@ Exact token and secret settings live in
 Repository owners using hosted GitVibe do not complete this checklist. It is for
 the GitVibe service operator.
 
-| Requirement                     | Notes                                                                  |
-| ------------------------------- | ---------------------------------------------------------------------- |
-| Public HTTPS endpoint           | GitHub must reach `POST /webhooks`                                     |
-| Docker and Docker Compose       | Required for the packaged container path                               |
-| Node `22` plus Corepack         | Required only for local source builds                                  |
-| Trusted runner for CLI adapters | `cli-codex` and `cli-claude-code` bypass native CLI permission prompts |
-| Network egress controls         | Required when prompt-guided web policy is not strict enough            |
+| Requirement                                    | Notes                                                                        |
+| ---------------------------------------------- | ---------------------------------------------------------------------------- |
+| Public HTTPS endpoint                          | GitHub must reach `POST /webhooks`                                           |
+| Docker and Docker Compose                      | Required for the packaged container path                                     |
+| Node `22` plus Corepack                        | Required only for local source builds                                        |
+| Trusted Linux or macOS runner for SDK adapters | `codex-sdk` and `claude-code-sdk` run with GitVibe-managed permission bypass |
+| Network egress controls                        | Required when prompt-guided web policy is not strict enough                  |
 
 Runtime variables, Compose examples, webhook fields, and routing checks live in
 [App Server Settings](App-Server-Settings).
