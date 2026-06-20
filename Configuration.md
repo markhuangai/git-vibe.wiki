@@ -171,9 +171,10 @@ ai:
 
 GitVibe creates an isolated `CODEX_HOME` for each `codex-sdk` run and calls the
 Codex SDK with schema output validation. The adapter combines GitVibe's rendered
-system and user prompts into the prompt passed to the Codex thread. Composite
-actions prepare the native Codex executable first and pass it through
-`GITVIBE_CODEX_PATH`.
+system and user prompts into the prompt passed to the Codex thread. The selected
+SDK adapter resolves its native executable after profile selection, so reusable
+stage actions do not prepare Codex or Claude Code executables before knowing
+which profile will run.
 
 When `auth_json.from_bundle` is used, GitVibe can write refreshed Codex auth
 back to `GITVIBE_AI_ENV_JSON`. That path requires the GitHub App `Secrets`
