@@ -67,10 +67,10 @@ first, then deterministic code decides what to write.
 
 ## AI Adapters
 
-| Adapter           | Execution                                                                      | Auth source                                      |
-| ----------------- | ------------------------------------------------------------------------------ | ------------------------------------------------ |
-| `codex-sdk`       | OpenAI Codex SDK with isolated `CODEX_HOME` and JSON schema output validation  | `auth_json.from_bundle` or explicit profile env |
-| `claude-code-sdk` | Claude Code SDK with JSON schema output, no session persistence, and MCP config | Profile `env` mapping from bundle or literals    |
+| Adapter           | Execution                                                                       | Auth source                                     |
+| ----------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `codex-sdk`       | OpenAI Codex SDK with isolated `CODEX_HOME` and JSON schema output validation   | `auth_json.from_bundle` or explicit profile env |
+| `claude-code-sdk` | Claude Code SDK with JSON schema output, no session persistence, and MCP config | Profile `env` mapping from bundle or literals   |
 
 Adapter profile examples live in [AI Profiles](Configuration#ai-profiles).
 
@@ -97,11 +97,11 @@ policy, or GitHub write boundaries.
 The safety gate scans normalized content units rather than a shortened prompt
 string. Issue bodies, discussion replies, source comments, handoffs, PR review
 threads, and pull request changed-file patches are split into overlapping
-chunks for detection. Prompt rendering is separate: the model sees
-`github_context.context_manifest` plus budgeted `included_context_chunks`.
-Pending chunks remain listed by id for traceability and runner telemetry; they
-do not block a completed result solely because the fixed prompt budget omitted
-them.
+chunks for detection. Prompt rendering is separate: runner stages persist exact
+GitHub context into local files and send `github_context.context_manifest` plus
+`github_context.context_files` references to the SDK agent. The agent uses read
+or grep tools against those files when exact evidence is material, instead of
+receiving large inline prompt payloads.
 
 High-risk input includes:
 
@@ -205,16 +205,11 @@ flowchart TD
 Configure validation commands in
 [Tests Commands](Configuration#tests-commands).
 
-## Context Compaction And Budgets
+## Context Files And Budgets
 
-For AI SDK profiles, GitVibe estimates context as roughly one token per four
-characters. It compacts messages when they reach 90 percent of the configured
-context window.
-
-| Config                                     | Default                    |
-| ------------------------------------------ | -------------------------- |
-| `ai.budgets.max_context_window_tokens`     | `200000`                   |
-| `ai.profiles.<name>.context_window_tokens` | Falls back to budget value |
-
-Workflow timeouts and turn budgets are passed through workflow inputs and are
-summarized in [Workflow Reference](Workflows-and-Lifecycle#workflow-reference).
+GitVibe does not compact or summarize large GitHub context before the model
+runs. Runner stages write the full context JSON, a manifest, and per-unit text
+files under the Actions runner temp directory. The prompt contains file paths,
+hashes, and metadata; the SDK agent reads the files it needs. Workflow timeouts
+and turn budgets are passed through workflow inputs and are summarized in
+[Workflow Reference](Workflows-and-Lifecycle#workflow-reference).

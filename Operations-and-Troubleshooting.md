@@ -105,12 +105,17 @@ flowchart TD
 ## Workflow Debugging
 
 Each runner stage writes context and result JSON under the Actions runner temp
-directory and uploads result artifacts in reusable workflows.
+directory and uploads result artifacts in reusable workflows. Stage prompts also
+reference `git-vibe-<stage>-context-files/manifest.json` plus per-unit text
+files under the same temp directory so SDK agents can inspect exact context
+without large inline prompt payloads.
 
 Examples:
 
 ```text
 git-vibe-investigate-context.json
+git-vibe-investigate-context-files/manifest.json
+git-vibe-investigate-context-files/units/0002-artifact-body-*.txt
 git-vibe-investigate-result.json
 git-vibe-review-matrix-result.json
 ```

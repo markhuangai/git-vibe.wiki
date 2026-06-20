@@ -111,16 +111,16 @@ ai:
 
 Common fields:
 
-| Field               | Required                  | Notes                                                                                      |
-| ------------------- | ------------------------- | ------------------------------------------------------------------------------------------ |
-| `enabled`           | No                        | Present in examples; current runner enforces `enabled` on stage config, not profile config |
-| `adapter`           | Yes                       | Supported values are `codex-sdk` and `claude-code-sdk`                                     |
-| `model`             | Yes                       | Model name passed to the selected SDK adapter                                               |
-| `auth_json`         | For bundled Codex auth    | `codex-sdk` can read `auth_json.from_bundle` and write refreshed auth back                 |
-| `env`               | Adapter/profile specific  | Environment values passed to the SDK, with `from_bundle` support                           |
-| `reasoning.effort`  | No                        | Passed to adapters that support reasoning effort                                           |
-| `reasoning.summary` | No                        | Used by `codex-sdk` as model reasoning summary                                             |
-| `provider_options`  | No                        | Preserved for compatibility; only adapter-supported fields have runtime effect              |
+| Field               | Required                 | Notes                                                                                      |
+| ------------------- | ------------------------ | ------------------------------------------------------------------------------------------ |
+| `enabled`           | No                       | Present in examples; current runner enforces `enabled` on stage config, not profile config |
+| `adapter`           | Yes                      | Supported values are `codex-sdk` and `claude-code-sdk`                                     |
+| `model`             | Yes                      | Model name passed to the selected SDK adapter                                              |
+| `auth_json`         | For bundled Codex auth   | `codex-sdk` can read `auth_json.from_bundle` and write refreshed auth back                 |
+| `env`               | Adapter/profile specific | Environment values passed to the SDK, with `from_bundle` support                           |
+| `reasoning.effort`  | No                       | Passed to adapters that support reasoning effort                                           |
+| `reasoning.summary` | No                       | Used by `codex-sdk` as model reasoning summary                                             |
+| `provider_options`  | No                       | Preserved for compatibility; only adapter-supported fields have runtime effect             |
 
 ### Claude Code SDK Profile
 
@@ -171,7 +171,9 @@ ai:
 
 GitVibe creates an isolated `CODEX_HOME` for each `codex-sdk` run and calls the
 Codex SDK with schema output validation. The adapter combines GitVibe's rendered
-system and user prompts into the prompt passed to the Codex thread.
+system and user prompts into the prompt passed to the Codex thread. Composite
+actions prepare the native Codex executable first and pass it through
+`GITVIBE_CODEX_PATH`.
 
 When `auth_json.from_bundle` is used, GitVibe can write refreshed Codex auth
 back to `GITVIBE_AI_ENV_JSON`. That path requires the GitHub App `Secrets`
@@ -282,14 +284,13 @@ bounded output, git status, and diff stat back into a validation repair attempt.
 
 Supported budget keys include:
 
-| Key                                      | Default  | Purpose                                           |
-| ---------------------------------------- | -------- | ------------------------------------------------- |
-| `ai.budgets.default_max_turns`           | `90`     | General stage turn budget in docs and examples    |
-| `ai.budgets.implementation_max_turns`    | `200`    | Implementation workflow input default             |
-| `ai.budgets.feedback_max_turns`          | `120`    | PR feedback workflow input default                |
-| `ai.budgets.validation_repair_attempts`  | `3`      | Repair attempts after validation command failures |
-| `ai.budgets.validation_repair_max_turns` | `45`     | AI turns per validation repair                    |
-| `ai.budgets.max_context_window_tokens`   | `200000` | Context budget used during prompt assembly        |
+| Key                                      | Default | Purpose                                           |
+| ---------------------------------------- | ------- | ------------------------------------------------- |
+| `ai.budgets.default_max_turns`           | `90`    | General stage turn budget in docs and examples    |
+| `ai.budgets.implementation_max_turns`    | `200`   | Implementation workflow input default             |
+| `ai.budgets.feedback_max_turns`          | `120`   | PR feedback workflow input default                |
+| `ai.budgets.validation_repair_attempts`  | `3`     | Repair attempts after validation command failures |
+| `ai.budgets.validation_repair_max_turns` | `45`    | AI turns per validation repair                    |
 
 Workflow inputs own many runtime budgets. Validation repair defaults are passed
 through workflow/action inputs.

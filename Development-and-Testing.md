@@ -100,9 +100,10 @@ Use the `AI smoke test` workflow after runner/provider setup.
 
 All smoke paths read `GITVIBE_AI_ENV_JSON`. Bundle details are in
 [Secret Bundle Shape](Configuration#secret-bundle-shape).
-Claude Code SDK smoke tests run on Linux or macOS runners only. The workflow
-resolves the SDK native Claude Code executable first and falls back to
-Anthropic's shell installer when no executable is available.
+Codex SDK and Claude Code SDK smoke tests run on Linux or macOS runners only.
+The workflow resolves the native Codex executable before Codex runs. It resolves
+the SDK native Claude Code executable first and falls back to Anthropic's shell
+installer when no Claude executable is available.
 
 ## Source Change Boundaries
 
