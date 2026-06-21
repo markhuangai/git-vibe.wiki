@@ -50,6 +50,7 @@ flowchart LR
 | Existing workflow wrappers updated          | `npx git-vibe-setup update`                                                  |
 | Optional prerelease wrapper test            | `npx git-vibe-setup@<setup-version> update --release <git-vibe-release-tag>` |
 | Linux or macOS Actions runner               | GitVibe workflows and composite actions do not support Windows runners       |
+| Current GitHub Actions runner image         | Workflows use Node 24-backed action majors while running project code on Node `22` |
 | Hosted GitVibe GitHub App installed         | [GitVibe for GitHub](https://github.com/apps/gitvibe-for-github)             |
 | Repository secrets created                  | Repository `Settings -> Secrets and variables -> Actions -> Secrets`         |
 | Optional repository variables created       | Repository `Settings -> Secrets and variables -> Actions -> Variables`       |

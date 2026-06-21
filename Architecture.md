@@ -10,7 +10,7 @@ workflows and composite actions execute AI stages on GitHub runners.
 ```text
 src/
   app/       webhook server and repository orchestration
-  runner/    action runtime, context, prompts, schemas, AI, branch updates
+  runner/    action runtime, context, prompts, schemas, AI, stage writes
   shared/    GitHub helpers, labels, stages, traceability, shared types
 ```
 
@@ -41,7 +41,7 @@ flowchart LR
   WF --> Runner[GitVibe runner action]
   Runner --> AI[Codex SDK or Claude Code SDK]
   Runner --> Checkout[repository checkout]
-  Runner -->|comments, labels, commits, PRs| API
+  Runner -->|comments, labels, issues, PR reviews| API
 ```
 
 ## Webhook Request Path
@@ -81,10 +81,10 @@ Other routes return `404`.
 | Label bootstrap      | Creates managed `git-vibe:*` and `gvi:*` labels                                                 |
 | Actor authorization  | Accepts trusted actors with `write`, `maintain`, or `admin` repository permission               |
 | Feature issue intake | Converts feature issue forms into linked Discussions when possible                              |
-| Command dispatch     | Handles `/git-vibe investigate`, `/git-vibe materialize`, and `/git-vibe address-feedback`      |
+| Command dispatch     | Handles `/git-vibe investigate` on issues and `/git-vibe materialize` on validated Discussions  |
 | Label dispatch       | Handles protected labels, including `git-vibe:accept-risk`                                      |
-| PR feedback dispatch | Handles trusted `changes_requested` reviews                                                     |
-| PR state tracking    | Marks trusted approvals and merged GitVibe PRs                                                  |
+| PR review events     | Marks trusted approvals and logs ignored non-approval review submissions                         |
+| PR state tracking    | Marks trusted approvals and merged GitVibe-traced PRs                                           |
 
 App runtime values are listed in
 [Runtime Environment](App-Server-Settings#runtime-environment).
@@ -98,8 +98,8 @@ App runtime values are listed in
 | Prompt rendering     | Combines GitVibe prompts, repository prompt additions, schema, and context            |
 | AI execution         | Routes to `codex-sdk` or `claude-code-sdk` profiles                                    |
 | Validation           | Validates stage output against JSON Schema                                            |
-| Deterministic writes | Applies label transitions, shared branch updates, PR creation, comments, and handoffs |
-| Artifacts            | Writes context and result JSON files under the runner temp directory                  |
+| Deterministic writes | Applies label transitions, comments, materialized issues, PR reviews, and handoffs     |
+| Artifacts            | Writes result JSON under `RUNNER_TEMP` and file-backed prompt context under a unique per-run temp directory |
 
 Stage details live in [AI and Stage Contracts](AI-and-Stage-Contracts).
 
@@ -137,6 +137,6 @@ flowchart TD
   D --> E[Use default branch]
 ```
 
-Runner branch creation also reads `GITVIBE_BASE_BRANCH`. For `create-pr`, the
-runner requires default-branch lookup so it can decide whether GitHub closing
-keywords will link issues automatically.
+Workflow dispatch also reads `GITVIBE_BASE_BRANCH`. When the variable is empty
+or missing, GitVibe dispatches reusable workflows on the repository default
+branch.

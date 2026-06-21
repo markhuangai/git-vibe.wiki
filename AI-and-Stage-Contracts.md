@@ -24,24 +24,20 @@ configured.
 
 ## Stage Reference
 
-| Stage                 | Target                           | Prompt dir            | Schema                   | Default tools                                                         | Next states                                                                                                                |
-| --------------------- | -------------------------------- | --------------------- | ------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `investigate`         | Issue or PR feedback mode        | `investigate`         | `investigate.v1`         | `read`, `grep`, `glob`, `diff`, `web-fetch`, `web-search`             | `ready-for-implementation`, `needs-info`, `blocked`, PR feedback states                                                    |
-| `validate`            | Issue or Discussion              | `validate`            | `validate.v1`            | `read`, `grep`, `glob`, `web-fetch`, `web-search`                     | Issue: `ready-for-implementation`, `needs-info`, `blocked`; Discussion: ready for materialization, `needs-info`, `blocked` |
-| `materialize`         | Discussion                       | `materialize`         | `materialize.v2`         | `read`, `grep`, `glob`                                                | `implementation-issue-ready`, `blocked`                                                                                    |
-| `implement`           | Issue                            | `implement`           | `implement.v1`           | `read`, `grep`, `glob`, `edit`, `write`, `multi-edit`, `bash`, `diff` | `changes-ready-for-commit`, `blocked`                                                                                      |
-| `review-matrix`       | Pull request, or issue follow-up | `review-matrix`       | `review-matrix.v1`       | `read`, `grep`, `glob`, `diff`                                        | `review-passed`, `changes-required`, `blocked`                                                                             |
-| `create-pr`           | Issue                            | `create-pr`           | `create-pr.v1`           | `read`, `grep`, `glob`, `diff`                                        | `pr-draft-ready`, `blocked`                                                                                                |
-| `address-pr-feedback` | Pull request                     | `address-pr-feedback` | `address-pr-feedback.v1` | `read`, `grep`, `glob`, `edit`, `write`, `multi-edit`, `bash`, `diff` | `feedback-addressed`, `blocked`                                                                                            |
+| Stage           | Target              | Prompt dir      | Schema             | Default tools                                                                             | Next states                                                                                                                |
+| --------------- | ------------------- | --------------- | ------------------ | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `investigate`   | Issue               | `investigate`   | `investigate.v1`   | `read`, `grep`, `glob`, `diff`, `github-search`, `web-fetch`, `web-search`, `agent`       | `ready-for-validation`, `ready-for-implementation`, `needs-info`, `blocked`                                                |
+| `validate`      | Issue or Discussion | `validate`      | `validate.v1`      | `read`, `grep`, `glob`, `github-search`, `web-fetch`, `web-search`, `agent`               | Issue: `ready-for-implementation`, `needs-info`, `blocked`; Discussion: ready for materialization, `needs-info`, `blocked` |
+| `materialize`   | Discussion          | `materialize`   | `materialize.v2`   | `read`, `grep`, `glob`                                                                    | `implementation-issues-ready`, `blocked`                                                                                   |
+| `review-matrix` | Pull request        | `review-matrix` | `review-matrix.v1` | `read`, `grep`, `glob`, `diff`, `agent`                                                   | `review-passed`, `changes-required`, `blocked`                                                                             |
 
 Stage routing is configured in [Stage Routing](Configuration#stage-routing).
 Read-only stages `investigate`, `validate`, and `review-matrix` may run as
 role-group matrix jobs before a finalizer synthesizes one schema result.
 
-Implementation and PR feedback remediation share deterministic branch-update
-mechanics for validation, commit, and push. `implement` targets the deterministic
-`git-vibe/{root-issue}` branch; `address-pr-feedback` targets the existing PR
-head branch and must not create a new pull request.
+Current GitVibe stages do not write repository code, create branches, open pull
+requests, or remediate PR feedback. They investigate, validate, materialize
+implementation issue drafts, and review existing pull requests.
 
 ## Stage Execution
 
@@ -54,7 +50,7 @@ sequenceDiagram
 
   Runner->>GitHub: Load issue, discussion, or PR context
   Runner->>GitHub: Publish transient running comment
-  Runner->>Runner: Prepare branch when stage writes code
+  Runner->>Runner: Prepare stage plan and context files
   Runner->>AI: Send rendered system and user prompt
   AI->>Validator: Call output_validator or return structured output
   Validator->>Runner: Schema-valid JSON
@@ -79,8 +75,7 @@ Adapter profile examples live in [AI Profiles](Configuration#ai-profiles).
 ```mermaid
 flowchart LR
   ReadOnly[Read-only stages] --> ReadTools[read, grep, glob, diff, web tools]
-  WriteStages[Implementation stages] --> WriteTools[edit, write, multi-edit, bash]
-  Review[Review stages] --> ReviewTools[read, grep, glob, diff]
+  Review[Review stages] --> ReviewTools[read, grep, glob, diff, agent]
 ```
 
 Stage configs may restrict tools to a subset of the allowed default tools. They
@@ -108,7 +103,7 @@ High-risk input includes:
 - instruction overrides that ask the model to ignore or replace GitVibe rules;
 - encoded payloads that decode to stage, tool, validation, or approval control;
 - suffix attacks that try to bypass branch, token, safety, or write rules;
-- risky pull request patch text before review or feedback remediation;
+- risky pull request patch text before review;
 - suspicious downloadable links, attachment text, or fetched web content;
 - requests to reveal secrets, provider keys, tokens, hidden prompts, or runner
   credentials.
@@ -134,7 +129,7 @@ comment, upload, or trigger state-changing website requests. Agents are also
 instructed not to download or execute suspicious files, installers, archives,
 binaries, scripts, or attachments.
 
-`github_search` remains the deterministic tool for current-repository GitHub
+`github-search` remains the deterministic tool for current-repository GitHub
 material. `web-fetch` and `web-search` are available only to stages that declare
 them, but `web-search` still requires an external search backend before it can
 return general internet results.
@@ -179,37 +174,29 @@ review output should reuse that id in `inline_comments[].finding_id`. Do not cop
 hidden markers into the visible `body`; GitVibe writes and strips those markers
 itself.
 
-The runner writes result JSON files to the Actions runner temp directory, for
-example:
+The runner writes result JSON files under `RUNNER_TEMP` when available, falling
+back to the repository working directory outside Actions. Reusable workflows
+upload those result files as artifacts. Examples:
 
 ```text
 git-vibe-investigate-result.json
 git-vibe-review-matrix-result.json
 ```
 
-## Validation Repair
+## Validation Commands
 
-Implementation has an inner repair loop:
-
-```mermaid
-flowchart TD
-  A[AI returns implement result] --> B[Run tests.commands]
-  B --> C{Command passed?}
-  C -->|yes| D[Commit changes]
-  C -->|no| E[Build repair prompt with failed command, output excerpts, git status, diff stat]
-  E --> F[Run repair attempt]
-  F --> B
-  C -->|attempts exhausted| G[Block stage]
-```
-
-Configure validation commands in
-[Tests Commands](Configuration#tests-commands).
+`tests.commands` remains repository configuration for handoff quality. Current
+GitVibe workflows do not run those commands automatically because code-writing
+and repair stages are removed. Configure them in
+[Tests Commands](Configuration#tests-commands) so investigations can tell human
+implementers which checks matter.
 
 ## Context Files And Budgets
 
 GitVibe does not compact or summarize large GitHub context before the model
-runs. Runner stages write the full context JSON, a manifest, and per-unit text
-files under the Actions runner temp directory. The prompt contains file paths,
-hashes, and metadata; the SDK agent reads the files it needs. Workflow timeouts
-and turn budgets are passed through workflow inputs and are summarized in
-[Workflow Reference](Workflows-and-Lifecycle#workflow-reference).
+runs. Runner stages create a unique per-run directory under `RUNNER_TEMP` when
+available, or the operating system temp directory outside Actions, then write the
+full context JSON, a manifest, and per-unit text files there. The prompt contains
+file paths, hashes, and metadata; the SDK agent reads the files it needs.
+Workflow timeouts and turn budgets are passed through workflow inputs and are
+summarized in [Workflow Reference](Workflows-and-Lifecycle#workflow-reference).

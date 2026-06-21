@@ -36,8 +36,6 @@ The starter adds:
 
 ```text
 .github/git-vibe.yml
-.github/workflows/address-feedback.yml
-.github/workflows/develop.yml
 .github/workflows/investigate.yml
 .github/workflows/materialize.yml
 .github/workflows/review.yml
@@ -115,7 +113,7 @@ Repository Settings -> Secrets and variables -> Actions -> Variables
 
 | Variable                      | Required | Value                                                                                                |
 | ----------------------------- | -------- | ---------------------------------------------------------------------------------------------------- |
-| `GITVIBE_BASE_BRANCH`         | No       | Base branch for workflow dispatch and implementation branches; empty means repository default branch |
+| `GITVIBE_BASE_BRANCH`         | No       | Branch ref used for workflow dispatch; empty means repository default branch                         |
 | `GITVIBE_DISCUSSION_CATEGORY` | No       | Discussion category for feature issue conversion; default `Ideas`                                    |
 | `GITVIBE_AI_MODEL`            | No       | Optional model override for the AI smoke workflow                                                    |
 

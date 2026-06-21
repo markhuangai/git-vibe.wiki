@@ -37,6 +37,9 @@ corepack pnpm install --frozen-lockfile
 ```
 
 Node `22` and pnpm `10.33.3` are the expected versions.
+GitHub workflow steps use Node 24-backed action majors such as
+`actions/setup-node@v6`, `actions/checkout@v7`, `actions/upload-artifact@v7`,
+and `pnpm/action-setup@v6`, while the project runtime remains Node `22`.
 
 ## Quality Gates
 
@@ -101,9 +104,10 @@ Use the `AI smoke test` workflow after runner/provider setup.
 All smoke paths read `GITVIBE_AI_ENV_JSON`. Bundle details are in
 [Secret Bundle Shape](Configuration#secret-bundle-shape).
 Codex SDK and Claude Code SDK smoke tests run on Linux or macOS runners only.
-The workflow resolves the native Codex executable before Codex runs. It resolves
-the SDK native Claude Code executable first and falls back to Anthropic's shell
-installer when no Claude executable is available.
+The workflow resolves the native Codex executable before Codex runs and fails if
+the SDK optional binary is unavailable. It resolves the SDK native Claude Code
+executable first and falls back to Anthropic's shell installer when no Claude
+executable is available.
 
 ## Source Change Boundaries
 
@@ -125,9 +129,9 @@ workflows.
 
 Repository-local workflow notes:
 
-- `investigate.yml`, `validate.yml`, `materialize.yml`, `develop.yml`,
-  `review.yml`, and `address-feedback.yml` are reusable workflows and also
-  support `workflow_dispatch` for source-repo testing.
+- `investigate.yml`, `validate.yml`, `materialize.yml`, and `review.yml` are
+  reusable workflows and also support `workflow_dispatch` for source-repo
+  testing.
 - `automatic-pr-review.yml` is the repository-local `pull_request_target`
   wrapper that reviews non-draft PRs opened against `main` or `dev`.
 - `ci.yml` is the PR quality gate plus manual dispatch for format, lint,
@@ -150,7 +154,7 @@ The test suite covers:
 - Stage contracts and schema validation.
 - Context assembly.
 - Result comments and hidden markers.
-- Shared branch updates, PR creation, PR review, and PR feedback loops.
+- Materialized issue creation, PR review publishing, and approval tracking.
 - SDK adapter setup and auth preflight.
 - AI SDK logging, retries, and output validation.
 

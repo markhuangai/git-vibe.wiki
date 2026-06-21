@@ -106,6 +106,8 @@ GitHub Apps receive `installation` and `installation_repositories` events by
 default. Subscribe the App to these repository events:
 
 ```text
+Installation
+Installation repositories
 Issues
 Issue comments
 Sub-issues
@@ -113,8 +115,6 @@ Discussions
 Discussion comments
 Pull requests
 Pull request reviews
-Workflow job
-Workflow run
 ```
 
 Do not select "Send me everything".

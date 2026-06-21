@@ -82,14 +82,8 @@ ai:
       role_group: review_gate
     materialize:
       profile: codex_sdk
-    implement:
-      profile: codex_sdk
     review-matrix:
       role_group: review_gate
-    create-pr:
-      profile: codex_sdk
-    address-pr-feedback:
-      profile: codex_sdk
 
 tests:
   commands: []
@@ -97,6 +91,11 @@ tests:
 
 Every active stage must define `profile` or `role_group`. GitVibe fails fast if
 a stage has no explicit profile routing.
+
+Current runtime stage keys are `investigate`, `validate`, `materialize`, and
+`review-matrix`. Older starter configs may still contain stage entries such as
+`implement`, `create-pr`, or `address-pr-feedback`; current workflows do not
+dispatch those stages, so those entries are inert.
 
 ## AI Profiles
 
@@ -113,7 +112,7 @@ Common fields:
 
 | Field               | Required                 | Notes                                                                                      |
 | ------------------- | ------------------------ | ------------------------------------------------------------------------------------------ |
-| `enabled`           | No                       | Present in examples; current runner enforces `enabled` on stage config, not profile config |
+| `enabled`           | No                       | Profile-level value is used by AI smoke profile selection; stage runtime enablement lives on `ai.stages.<stage>.enabled` |
 | `adapter`           | Yes                      | Supported values are `codex-sdk` and `claude-code-sdk`                                     |
 | `model`             | Yes                      | Model name passed to the selected SDK adapter                                              |
 | `auth_json`         | For bundled Codex auth   | `codex-sdk` can read `auth_json.from_bundle` and write refreshed auth back                 |
@@ -268,7 +267,9 @@ deterministic `context_calls`.
 
 ## Tests Commands
 
-`tests.commands` is the consumer repository validation gate.
+`tests.commands` is repository-owned validation guidance for investigation
+handoffs and future implementation work. Current GitVibe workflows do not run
+these commands automatically because code-writing stages are removed.
 
 ```yaml
 tests:
@@ -277,24 +278,22 @@ tests:
     - pnpm check
 ```
 
-The implementation stage runs these commands mechanically after AI returns a
-schema-valid result. When a command fails, GitVibe feeds the failed command,
-bounded output, git status, and diff stat back into a validation repair attempt.
+Keep the commands accurate so investigation and validation results can point a
+human implementer at the right repository gate.
 
 ## AI Budgets
 
-Supported budget keys include:
+Runtime-supported workflow budget keys:
 
-| Key                                      | Default | Purpose                                           |
-| ---------------------------------------- | ------- | ------------------------------------------------- |
-| `ai.budgets.default_max_turns`           | `90`    | General stage turn budget in docs and examples    |
-| `ai.budgets.implementation_max_turns`    | `200`   | Implementation workflow input default             |
-| `ai.budgets.feedback_max_turns`          | `120`   | PR feedback workflow input default                |
-| `ai.budgets.validation_repair_attempts`  | `3`     | Repair attempts after validation command failures |
-| `ai.budgets.validation_repair_max_turns` | `45`    | AI turns per validation repair                    |
+| Key                                  | Default workflow input | Purpose                                                        |
+| ------------------------------------ | ---------------------- | -------------------------------------------------------------- |
+| `ai.budgets.default_timeout_minutes` | `60`                   | Maps to `timeout_minutes` for investigate, validate, materialize, and review unless overridden |
+| `ai.budgets.review_timeout_minutes`  | `60`                   | Maps to `timeout_minutes` for `review.yml` and overrides the default timeout |
+| `ai.budgets.default_max_turns`       | `90`                   | Maps to `max_turns` for reusable workflows                     |
 
-Workflow inputs own many runtime budgets. Validation repair defaults are passed
-through workflow/action inputs.
+The starter config may contain older or forward-compatible budget names such as
+implementation, feedback, repair, retry, and iteration controls. Current runtime
+code ignores those keys unless they are added to the workflow budget mapping.
 
 ## Repository Prompt Additions
 
@@ -309,8 +308,8 @@ contracts:
 Example:
 
 ```text
-.git-vibe/prompts/implement/system.md
 .git-vibe/prompts/review-matrix/user.md
+.git-vibe/prompts/validate/system.md
 ```
 
 The stage folder name matches the prompt directory in

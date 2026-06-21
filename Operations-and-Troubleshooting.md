@@ -94,28 +94,29 @@ flowchart TD
 | `invalid GitHub signature`          | Webhook secret mismatch                                                           | GitHub webhook secret and app env                                                 |
 | Command returns 403                 | Actor is not `write`, `maintain`, or `admin`                                      | [Trusted Actor Model](Security-and-Permissions#trusted-actor-model)               |
 | Protected label removed             | Untrusted actor or invalid internal label                                         | [Protected Label Policy](Security-and-Permissions#protected-label-policy)         |
-| Approval label removed from issue   | Issue lacks `gvi:investigated`                                                    | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                |
+| Approval label on issue has no effect | Code-writing workflows are removed; issue approval is a trusted no-op              | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                |
 | Workflow dispatch fails             | GitHub App lacks Actions or workflow access                                       | [GitHub App Permissions](Security-and-Permissions#github-app-permissions)         |
 | `/actions/token` returns 422        | GitHub App installation has not granted a requested permission, often Checks read | [GitHub App Permissions](Security-and-Permissions#github-app-permissions)         |
 | Feature issue conversion fails      | Discussions disabled, category missing, or token lacks Discussions access         | [Repository Features](Repository-Settings#repository-features)                    |
 | AI profile error                    | Missing stage profile or bundle key                                               | [Config Failure Modes](Configuration#config-failure-modes)                        |
 | SDK adapter setup fails             | Runner lacks Node, pnpm/Corepack, npm path, or network                            | [Hosted App Operator Checklist](Setup-Requirements#hosted-app-operator-checklist) |
-| PR feedback blocks immediately      | PR head branch is from another repository                                         | [Security Boundaries](Security-and-Permissions#security-boundaries)               |
+| Review label removed from an issue  | Standalone review automation only runs on pull requests                           | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                |
 
 ## Workflow Debugging
 
-Each runner stage writes context and result JSON under the Actions runner temp
-directory and uploads result artifacts in reusable workflows. Stage prompts also
-reference `git-vibe-<stage>-context-files/manifest.json` plus per-unit text
-files under the same temp directory so SDK agents can inspect exact context
-without large inline prompt payloads.
+Each runner stage writes result JSON under `RUNNER_TEMP` when available and
+uploads result artifacts in reusable workflows. Stage prompts reference context
+files in a unique per-run temp directory such as
+`git-vibe-<stage>-*/git-vibe-<stage>-context-files/manifest.json`, plus
+per-unit text files under the same context directory, so SDK agents can inspect
+exact context without large inline prompt payloads.
 
 Examples:
 
 ```text
-git-vibe-investigate-context.json
-git-vibe-investigate-context-files/manifest.json
-git-vibe-investigate-context-files/units/0002-artifact-body-*.txt
+git-vibe-investigate-*/git-vibe-investigate-context.json
+git-vibe-investigate-*/git-vibe-investigate-context-files/manifest.json
+git-vibe-investigate-*/git-vibe-investigate-context-files/units/0002-artifact-body-*.txt
 git-vibe-investigate-result.json
 git-vibe-review-matrix-result.json
 ```
@@ -141,6 +142,6 @@ The AI smoke workflow is documented in
 
 - Retry investigation after adding missing maintainer answers.
 - Retry validation after clarifying acceptance criteria.
-- Retry PR feedback with `/git-vibe address-feedback` after new review context.
+- Rerun PR review with `git-vibe:review` after fixes or new review context.
 - Do not manually add `gvi:` labels to force state. Use public trigger labels
   and comments so GitVibe can preserve traceability.

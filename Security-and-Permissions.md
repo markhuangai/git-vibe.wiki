@@ -25,9 +25,9 @@ Rules:
 - Commands and protected labels require `write`, `maintain`, or `admin`.
 - `gvi:` labels are internal runtime labels.
 - AI output must validate against a stage schema before writes.
-- GitVibe can open or update PRs, but does not approve or merge its own PRs.
-- PR feedback writes are blocked when the PR head branch is in another
-  repository.
+- GitVibe reviews existing PRs, but does not open, update, approve, or merge PRs.
+- Current GitVibe workflows do not push branches, commit code, open pull
+  requests, or remediate PR feedback.
 - Web safety rules are prompt guidance, not a hard network boundary. Use runner
   or network egress controls for strict web isolation.
 
@@ -42,7 +42,7 @@ The registered App needs these repository permissions:
 | ------------- | -------------- | ------------------------------------------------------- |
 | Actions       | Read and write | Workflow dispatch and workflow run lookup               |
 | Checks        | Read-only      | Verifying GitHub Actions OIDC jobs before token minting |
-| Contents      | Read and write | Branches, commits, repository contents, and workflows   |
+| Contents      | Read and write | Repository content access for the hosted app server profile |
 | Discussions   | Read and write | Optional Discussion-backed feature workflows            |
 | Issues        | Read and write | Issues, comments, assignees, labels, and milestones     |
 | Pull requests | Read and write | Pull requests, comments, labels, and review workflows   |
@@ -59,7 +59,6 @@ scoped token profiles:
 | `runner-read`           | Read-only runner stages and matrix members |
 | `runner-status-write`   | Comments, labels, and stage status writes  |
 | `runner-workflow-write` | Review matrix dispatch                     |
-| `runner-content-write`  | Implementation and PR feedback commits     |
 | `server-checks-read`    | OIDC check-run verification                |
 | `server-secrets-write`  | Codex auth bundle write-back               |
 
@@ -90,7 +89,7 @@ Trusted actors can:
 
 - Run supported `/git-vibe` commands.
 - Add public trigger labels.
-- Trigger PR feedback automation with `changes_requested` review submissions.
+- Request pull request review automation with `git-vibe:review`.
 - Approve GitVibe pull requests in GitHub.
 
 Untrusted actors can still report bugs, participate in Discussions, and leave PR

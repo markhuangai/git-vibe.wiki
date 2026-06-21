@@ -1,7 +1,7 @@
 # GitVibe Wiki
 
-GitVibe turns GitHub issues, discussions, labels, Actions, branches, and pull
-requests into a maintainer-gated AI development pipeline.
+GitVibe turns GitHub issues, discussions, labels, Actions, and pull requests
+into a maintainer-gated AI development pipeline.
 
 Use this wiki by task. Setup details live in one place, configuration details
 live in one place, and workflow pages link back to those references instead of
@@ -17,7 +17,7 @@ duplicating tables.
 | Operate the hosted app server, Docker runtime, public URL, and GitHub App webhooks | [App Server Settings](App-Server-Settings)                       |
 | Configure `.github/git-vibe.yml`, AI profiles, stage routing, and tests            | [Configuration](Configuration)                                   |
 | Learn the `/git-vibe` commands and labels                                          | [Commands and Labels](Commands-and-Labels)                       |
-| Understand bug, feature, implementation, and PR feedback flows                     | [Workflows and Lifecycle](Workflows-and-Lifecycle)               |
+| Understand bug, feature, implementation, and PR review flows                       | [Workflows and Lifecycle](Workflows-and-Lifecycle)               |
 | Scope tokens and understand trust boundaries                                       | [Security and Permissions](Security-and-Permissions)             |
 | Run, monitor, and troubleshoot the app server                                      | [Operations and Troubleshooting](Operations-and-Troubleshooting) |
 | Read developer architecture and internals                                          | [Architecture](Architecture)                                     |
@@ -56,7 +56,7 @@ flowchart LR
   WF --> Runner[GitHub Actions runner]
   Runner --> AI[Configured AI adapter]
   Runner --> Repo[Repository checkout]
-  Runner -->|comments, labels, commits, PRs| GH
+  Runner -->|comments, labels, issues, PR reviews| GH
   Maintainer[Admin or collaborator] -->|labels, reviews, commands| GH
   Human[Human reviewer] -->|review and merge| GH
 ```

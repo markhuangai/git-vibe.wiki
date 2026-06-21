@@ -42,8 +42,6 @@ The installer adds the files GitVibe needs:
 
 ```text
 .github/git-vibe.yml
-.github/workflows/address-feedback.yml
-.github/workflows/develop.yml
 .github/workflows/investigate.yml
 .github/workflows/materialize.yml
 .github/workflows/review.yml
@@ -145,7 +143,7 @@ Repository Settings
 
 | Variable                      | Value                                                         |
 | ----------------------------- | ------------------------------------------------------------- |
-| `GITVIBE_BASE_BRANCH`         | Base branch for workflow dispatch and implementation branches |
+| `GITVIBE_BASE_BRANCH`         | Branch ref used for workflow dispatch; empty means repository default branch |
 | `GITVIBE_DISCUSSION_CATEGORY` | Discussion category, default `Ideas`                          |
 | `GITVIBE_AI_MODEL`            | Optional AI smoke-test model override                         |
 
