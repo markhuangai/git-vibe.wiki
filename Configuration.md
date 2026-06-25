@@ -26,7 +26,7 @@ Current implementation detail:
 | ------------------------------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Hosted app runtime env               | `src/app/server.ts`        | Operator-owned: `GITHUB_APP_ID`, `GITHUB_WEBHOOK_SECRET`, `GITVIBE_APP_PRIVATE_KEY`, `GITHUB_API_URL`, `GITVIBE_ACTIONS_OIDC_AUDIENCE`, `GITVIBE_DISCUSSION_CATEGORY`, `PORT` |
 | GitHub repository variables          | App and runner             | `GITVIBE_BASE_BRANCH`; deploy workflow also uses `GITVIBE_DISCUSSION_CATEGORY`                                                                                                |
-| `.github/git-vibe.yml`               | Runner actions             | `ai`, `tests.commands`, and repository prompt additions by file path                                                                                                          |
+| `.github/git-vibe.yml`               | Runner actions             | `ai`, `safety`, `tests.commands`, and repository prompt additions by file path                                                                                                |
 | Example-only or planned config shape | Documentation and examples | `permissions`, `labels`, `commands`, `event_delivery` non-webhook modes, community triggers, `external_agents`                                                                |
 
 Repository owners do not configure hosted app runtime env. The example config
@@ -38,6 +38,15 @@ implemented config behavior.
 
 ```yaml
 version: 1
+
+safety:
+  # Enabled by default. Set false to skip input/output prompt-injection scans.
+  prompt_injection_gate: true
+  # Enabled by default. Set false to keep approvals when safety blocks.
+  remove_approval_on_block: true
+  # CodeRabbit comments and reviews are ignored by default. Add more bot logins here.
+  # ignored_authors:
+  #   - custom-review-bot[bot]
 
 ai:
   profiles:
@@ -97,6 +106,29 @@ Current runtime stage keys are `investigate`, `validate`, `materialize`, and
 `implement`, `create-pr`, or `address-pr-feedback`; current workflows do not
 dispatch those stages, so those entries are inert.
 
+## Safety Gate
+
+Safety settings live at the top level of `.github/git-vibe.yml`:
+
+```yaml
+safety:
+  prompt_injection_gate: true
+  remove_approval_on_block: true
+  ignored_authors:
+    - custom-review-bot[bot]
+```
+
+| Field                      | Default                             | Effect                                                                                                                                                                                       |
+| -------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prompt_injection_gate`    | `true`                              | Runs the AI prompt-injection classifier for untrusted input before AI execution and for stage output before publishing. Set `false` to skip both scans.                                      |
+| `remove_approval_on_block` | `true`                              | Removes stale approval state when a safety block fires. Set `false` to preserve existing approval labels while still blocking the run.                                                       |
+| `ignored_authors`          | `coderabbitai`, `coderabbitai[bot]` | Adds GitHub logins whose comment and review timeline items are omitted from prompt-injection scans and model context. Human comments, PR files, issue bodies, and outputs are still scanned. |
+
+The prompt-injection gate is an AI classifier, not a regex discovery pass. It
+uses the same configured AI routing as the stage being protected: matrix member
+runs use that member profile, role-group finalization uses the synthesizer
+profile, and single-profile stages use their configured stage profile.
+
 ## AI Profiles
 
 Profiles live under:
@@ -110,16 +142,16 @@ ai:
 
 Common fields:
 
-| Field               | Required                 | Notes                                                                                      |
-| ------------------- | ------------------------ | ------------------------------------------------------------------------------------------ |
+| Field               | Required                 | Notes                                                                                                                    |
+| ------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | `enabled`           | No                       | Profile-level value is used by AI smoke profile selection; stage runtime enablement lives on `ai.stages.<stage>.enabled` |
-| `adapter`           | Yes                      | Supported values are `codex-sdk` and `claude-code-sdk`                                     |
-| `model`             | Yes                      | Model name passed to the selected SDK adapter                                              |
-| `auth_json`         | For bundled Codex auth   | `codex-sdk` can read `auth_json.from_bundle` and write refreshed auth back                 |
-| `env`               | Adapter/profile specific | Environment values passed to the SDK, with `from_bundle` support                           |
-| `reasoning.effort`  | No                       | Passed to adapters that support reasoning effort                                           |
-| `reasoning.summary` | No                       | Used by `codex-sdk` as model reasoning summary                                             |
-| `provider_options`  | No                       | Preserved for compatibility; only adapter-supported fields have runtime effect             |
+| `adapter`           | Yes                      | Supported values are `codex-sdk` and `claude-code-sdk`                                                                   |
+| `model`             | Yes                      | Model name passed to the selected SDK adapter                                                                            |
+| `auth_json`         | For bundled Codex auth   | `codex-sdk` can read `auth_json.from_bundle` and write refreshed auth back                                               |
+| `env`               | Adapter/profile specific | Environment values passed to the SDK, with `from_bundle` support                                                         |
+| `reasoning.effort`  | No                       | Passed to adapters that support reasoning effort                                                                         |
+| `reasoning.summary` | No                       | Used by `codex-sdk` as model reasoning summary                                                                           |
+| `provider_options`  | No                       | Preserved for compatibility; only adapter-supported fields have runtime effect                                           |
 
 ### Claude Code SDK Profile
 
@@ -285,11 +317,11 @@ human implementer at the right repository gate.
 
 Runtime-supported workflow budget keys:
 
-| Key                                  | Default workflow input | Purpose                                                        |
-| ------------------------------------ | ---------------------- | -------------------------------------------------------------- |
+| Key                                  | Default workflow input | Purpose                                                                                        |
+| ------------------------------------ | ---------------------- | ---------------------------------------------------------------------------------------------- |
 | `ai.budgets.default_timeout_minutes` | `60`                   | Maps to `timeout_minutes` for investigate, validate, materialize, and review unless overridden |
-| `ai.budgets.review_timeout_minutes`  | `60`                   | Maps to `timeout_minutes` for `review.yml` and overrides the default timeout |
-| `ai.budgets.default_max_turns`       | `90`                   | Maps to `max_turns` for reusable workflows                     |
+| `ai.budgets.review_timeout_minutes`  | `60`                   | Maps to `timeout_minutes` for `review.yml` and overrides the default timeout                   |
+| `ai.budgets.default_max_turns`       | `90`                   | Maps to `max_turns` for reusable workflows                                                     |
 
 The starter config may contain older or forward-compatible budget names such as
 implementation, feedback, repair, retry, and iteration controls. Current runtime

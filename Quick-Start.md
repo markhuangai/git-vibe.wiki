@@ -97,6 +97,8 @@ At minimum:
 - configure one `ai.profiles` entry,
 - route each `ai.stages` entry to a `profile` or `role_group`,
 - set `tests.commands` to the repository's validation commands,
+- optionally add bot logins to `safety.ignored_authors` if their comments should
+  be omitted from GitVibe safety scans and model context,
 - adjust `.git-vibe/role-group/*.md` if you use role groups.
 
 Read more: [Configuration](Configuration).
@@ -114,8 +116,8 @@ Repository Settings
 
 Required for AI stages:
 
-| Secret                | Value                                                                    |
-| --------------------- | ------------------------------------------------------------------------ |
+| Secret                | Value                                                                     |
+| --------------------- | ------------------------------------------------------------------------- |
 | `GITVIBE_AI_ENV_JSON` | JSON object with AI provider keys, endpoint values, and optional SDK auth |
 
 Minimal `GITVIBE_AI_ENV_JSON`:
@@ -141,11 +143,11 @@ Repository Settings
 -> Variables
 ```
 
-| Variable                      | Value                                                         |
-| ----------------------------- | ------------------------------------------------------------- |
+| Variable                      | Value                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------- |
 | `GITVIBE_BASE_BRANCH`         | Branch ref used for workflow dispatch; empty means repository default branch |
-| `GITVIBE_DISCUSSION_CATEGORY` | Discussion category, default `Ideas`                          |
-| `GITVIBE_AI_MODEL`            | Optional AI smoke-test model override                         |
+| `GITVIBE_DISCUSSION_CATEGORY` | Discussion category, default `Ideas`                                         |
+| `GITVIBE_AI_MODEL`            | Optional AI smoke-test model override                                        |
 
 Read more: [Repository Settings](Repository-Settings).
 

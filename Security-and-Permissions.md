@@ -38,17 +38,17 @@ tokens. Customer repositories do not create a `GITVIBE_GITHUB_TOKEN` PAT.
 
 The registered App needs these repository permissions:
 
-| Permission    | Access         | Required for                                            |
-| ------------- | -------------- | ------------------------------------------------------- |
-| Actions       | Read and write | Workflow dispatch and workflow run lookup               |
-| Checks        | Read-only      | Verifying GitHub Actions OIDC jobs before token minting |
+| Permission    | Access         | Required for                                                |
+| ------------- | -------------- | ----------------------------------------------------------- |
+| Actions       | Read and write | Workflow dispatch and workflow run lookup                   |
+| Checks        | Read-only      | Verifying GitHub Actions OIDC jobs before token minting     |
 | Contents      | Read and write | Repository content access for the hosted app server profile |
-| Discussions   | Read and write | Optional Discussion-backed feature workflows            |
-| Issues        | Read and write | Issues, comments, assignees, labels, and milestones     |
-| Pull requests | Read and write | Pull requests, comments, labels, and review workflows   |
-| Secrets       | Read and write | Updating `GITVIBE_AI_ENV_JSON` after Codex auth refresh |
-| Variables     | Read-only      | Reading repository workflow dispatch settings           |
-| Workflows     | Read and write | Updating GitHub Actions workflow files                  |
+| Discussions   | Read and write | Optional Discussion-backed feature workflows                |
+| Issues        | Read and write | Issues, comments, assignees, labels, and milestones         |
+| Pull requests | Read and write | Pull requests, comments, labels, and review workflows       |
+| Secrets       | Read and write | Updating `GITVIBE_AI_ENV_JSON` after Codex auth refresh     |
+| Variables     | Read-only      | Reading repository workflow dispatch settings               |
+| Workflows     | Read and write | Updating GitHub Actions workflow files                      |
 
 The app server does not hand out that full permission set to runners. It uses
 scoped token profiles:
@@ -115,6 +115,24 @@ Removed local proxy, Agentool, and direct CLI adapters are migrated by
 profiles.
 Windows runners are not supported.
 
+## Prompt-Injection Gate
+
+GitVibe runs an AI prompt-injection classifier before AI execution and before
+publishing stage output when `safety.prompt_injection_gate` is enabled or
+omitted in `.github/git-vibe.yml`. Set that field to `false` only when the
+repository owner accepts skipping both input and output prompt-injection scans.
+
+The classifier uses the same configured stage or matrix-member AI profile
+routing described in
+[AI and Stage Contracts](AI-and-Stage-Contracts#prompt-injection-and-accepted-risk).
+Codex classifier runs use a read-only sandbox.
+
+`safety.ignored_authors` adds GitHub logins whose comment and review timeline
+items are omitted from prompt-injection scans and model context. CodeRabbit
+(`coderabbitai` and `coderabbitai[bot]`) is ignored by default. Keep this list
+narrow: ignored bot findings may still be useful, but GitVibe will depend on its
+own review for those cases.
+
 ## Protected Label Policy
 
 GitHub does not protect labels natively. GitVibe enforces policy in webhook
@@ -151,8 +169,8 @@ When a trusted maintainer applies the label to an artifact with a blocked
 GitVibe result:
 
 1. The app finds the latest trusted blocked stage result for that artifact.
-2. It dispatches the same workflow again and records run-bound accepted-risk
-   metadata on the blocked result comment or pull request review.
+2. It replaces that blocked result comment or pull request review with a compact
+   accepted-risk result that stores hidden run-bound metadata.
 3. The `security-review` job for that run treats context before the acceptance
    cutoff as accepted risk and scans context created or edited after the cutoff.
 4. If the post-cutoff delta is safe, GitVibe removes `git-vibe:accept-risk` and
