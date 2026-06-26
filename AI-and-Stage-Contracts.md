@@ -63,10 +63,10 @@ first, then deterministic code decides what to write.
 
 ## AI Adapters
 
-| Adapter           | Execution                                                                       | Auth source                                     |
-| ----------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `codex-sdk`       | OpenAI Codex SDK with isolated `CODEX_HOME` and JSON schema output validation   | `auth_json.from_bundle` or explicit profile env |
-| `claude-code-sdk` | Claude Code SDK with JSON schema output, no session persistence, and MCP config | Profile `env` mapping from bundle or literals   |
+| Adapter           | Execution                                                                                    | Auth source                                     |
+| ----------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `codex-sdk`       | OpenAI Codex SDK with installed `CODEX_HOME` and JSON schema output validation               | `auth_json.from_bundle` or explicit profile env |
+| `claude-code-sdk` | Claude Code SDK with installed config, schema output, no session persistence, and MCP config | Profile `env` mapping from bundle or literals   |
 
 Adapter profile examples live in [AI Profiles](Configuration#ai-profiles).
 

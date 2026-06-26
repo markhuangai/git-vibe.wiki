@@ -129,7 +129,7 @@ result said. Durable GitHub comments are rendered from the validated result.
 ```mermaid
 flowchart LR
   A[AI failure] --> B{Adapter}
-  B -->|codex-sdk| C[Check CODEX_AUTH_JSON and isolated CODEX_HOME setup]
+  B -->|codex-sdk| C[Check CODEX_AUTH_JSON and installed CODEX_HOME setup]
   B -->|claude-code-sdk| D[Check profile env mappings]
   C --> F[Run AI smoke workflow]
   D --> F

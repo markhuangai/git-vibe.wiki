@@ -179,9 +179,10 @@ Rules:
 
 - `env` entries may be literals or `{ from_bundle: KEY }` mappings from
   `GITVIBE_AI_ENV_JSON`.
-- GitVibe calls the Claude Code SDK with a separate system prompt, user prompt,
-  strict JSON schema output format, permission bypass, no session persistence,
-  and isolated MCP configuration.
+- GitVibe calls the Claude Code SDK with the installed Claude Code
+  configuration, a separate system prompt, user prompt, strict JSON schema
+  output format, permission bypass, no session persistence, and isolated MCP
+  configuration.
 - `reasoning.effort` supports Claude Code SDK effort values such as `high`,
   `xhigh`, and `max`.
 
@@ -200,8 +201,8 @@ ai:
         summary: concise
 ```
 
-GitVibe creates an isolated `CODEX_HOME` for each `codex-sdk` run and calls the
-Codex SDK with schema output validation. The adapter combines GitVibe's rendered
+GitVibe uses the runner's installed `CODEX_HOME` for each `codex-sdk` run and
+calls the Codex SDK with schema output validation. The adapter combines GitVibe's rendered
 system and user prompts into the prompt passed to the Codex thread. The selected
 SDK adapter resolves its native executable after profile selection, so reusable
 stage actions do not prepare Codex or Claude Code executables before knowing
