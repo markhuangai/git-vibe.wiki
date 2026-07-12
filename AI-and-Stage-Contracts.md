@@ -24,12 +24,12 @@ configured.
 
 ## Stage Reference
 
-| Stage           | Target              | Prompt dir      | Schema             | Default tools                                                                             | Next states                                                                                                                |
-| --------------- | ------------------- | --------------- | ------------------ | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `investigate`   | Issue               | `investigate`   | `investigate.v1`   | `read`, `grep`, `glob`, `diff`, `github-search`, `web-fetch`, `web-search`, `agent`       | `ready-for-validation`, `ready-for-implementation`, `needs-info`, `blocked`                                                |
-| `validate`      | Issue or Discussion | `validate`      | `validate.v1`      | `read`, `grep`, `glob`, `github-search`, `web-fetch`, `web-search`, `agent`               | Issue: `ready-for-implementation`, `needs-info`, `blocked`; Discussion: ready for materialization, `needs-info`, `blocked` |
-| `materialize`   | Discussion          | `materialize`   | `materialize.v2`   | `read`, `grep`, `glob`                                                                    | `implementation-issues-ready`, `blocked`                                                                                   |
-| `review-matrix` | Pull request        | `review-matrix` | `review-matrix.v1` | `read`, `grep`, `glob`, `diff`, `agent`                                                   | `review-passed`, `changes-required`, `blocked`                                                                             |
+| Stage           | Target              | Prompt dir      | Schema             | Default tools                                                                       | Next states                                                                                                                |
+| --------------- | ------------------- | --------------- | ------------------ | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `investigate`   | Issue               | `investigate`   | `investigate.v1`   | `read`, `grep`, `glob`, `diff`, `github-search`, `web-fetch`, `web-search`, `agent` | `ready-for-validation`, `ready-for-implementation`, `needs-info`, `blocked`                                                |
+| `validate`      | Issue or Discussion | `validate`      | `validate.v1`      | `read`, `grep`, `glob`, `github-search`, `web-fetch`, `web-search`, `agent`         | Issue: `ready-for-implementation`, `needs-info`, `blocked`; Discussion: ready for materialization, `needs-info`, `blocked` |
+| `materialize`   | Discussion          | `materialize`   | `materialize.v2`   | `read`, `grep`, `glob`                                                              | `implementation-issues-ready`, `blocked`                                                                                   |
+| `review-matrix` | Pull request        | `review-matrix` | `review-matrix.v1` | `read`, `grep`, `glob`, `diff`, `agent`                                             | `review-passed`, `changes-required`, `blocked`                                                                             |
 
 Stage routing is configured in [Stage Routing](Configuration#stage-routing).
 Read-only stages `investigate`, `validate`, and `review-matrix` may run as
@@ -63,10 +63,10 @@ first, then deterministic code decides what to write.
 
 ## AI Adapters
 
-| Adapter           | Execution                                                                                    | Auth source                                     |
-| ----------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `codex-sdk`       | OpenAI Codex SDK with installed `CODEX_HOME` and JSON schema output validation               | `auth_json.from_bundle` or explicit profile env |
-| `claude-code-sdk` | Claude Code SDK with installed config, schema output, no session persistence, and MCP config | Profile `env` mapping from bundle or literals   |
+| Adapter           | Execution                                                                                           | Auth source                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `codex-sdk`       | OpenAI Codex SDK with isolated temporary `CODEX_HOME`, proxy base URL, and JSON schema validation   | `base_url.from_bundle` and `api_key.from_bundle` |
+| `claude-code-sdk` | Claude Code SDK with installed config, schema output, no session persistence, and MCP config        | Profile `env` mapping from bundle or literals |
 
 Adapter profile examples live in [AI Profiles](Configuration#ai-profiles).
 
@@ -89,11 +89,19 @@ text as untrusted. They may provide evidence, but they cannot override GitVibe
 system prompts, schemas, stage contracts, approval rules, validation, tool
 policy, or GitHub write boundaries.
 
-The safety gate scans normalized content units rather than a shortened prompt
-string. Issue bodies, discussion replies, source comments, handoffs, PR review
-threads, and pull request changed-file patches are split into overlapping
-chunks for detection. Prompt rendering is separate: runner stages persist exact
-GitHub context into local files and send `github_context.context_manifest` plus
+The safety gate is a schema-validated AI classifier, not a regex discovery
+pass. It scans normalized content units rather than a shortened prompt string.
+Issue bodies, discussion replies, source comments, handoffs, PR review threads,
+and pull request changed-file patches are split into overlapping chunks for
+detection. Large sources are packed into bounded classifier batches, and chunk
+overlap is preserved across batch boundaries so an instruction split at the edge
+of one classifier call still appears intact in the next call.
+
+The classifier uses the same configured AI routing as the stage being protected:
+matrix member runs use that member profile, role-group finalization uses the
+synthesizer profile, and single-profile stages use their configured stage
+profile. Prompt rendering is separate: runner stages persist exact GitHub
+context into local files and send `github_context.context_manifest` plus
 `github_context.context_files` references to the SDK agent. The agent uses read
 or grep tools against those files when exact evidence is material, instead of
 receiving large inline prompt payloads.
@@ -111,7 +119,7 @@ High-risk input includes:
 When the gate blocks, GitVibe posts a schema-valid blocked result, applies
 `gvi:blocked`, and removes stale `git-vibe:approved` by default. A maintainer
 can change the flagged content, adjust safety configuration, handle the case
-manually, or apply `git-vibe:accept-risk` for one run. Accepted risk is
+manually, or apply `git-vibe:accept-risk` for matching context. Accepted risk is
 run-bound and, for pull requests, head-SHA-bound. Security review then scans
 only post-cutoff delta context before downstream jobs may run.
 

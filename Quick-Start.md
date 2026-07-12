@@ -126,13 +126,13 @@ Minimal `GITVIBE_AI_ENV_JSON`:
 {
   "GITVIBE_AI_API_KEY": "your-provider-key",
   "GITVIBE_AI_BASE_URL": "https://api.provider.example/v1",
-  "CODEX_AUTH_JSON": "<escaped ~/.codex/auth.json>"
+  "CODEX_BASE_URL": "https://codex-proxy.example/v1"
 }
 ```
 
-If you remove Codex SDK profiles from `.github/git-vibe.yml`, `CODEX_AUTH_JSON`
-is not required. When it is used, store escaped `auth.json` contents, for
-example `jq -Rs . < ~/.codex/auth.json`.
+Codex SDK profiles require `base_url.from_bundle` and `api_key.from_bundle` in
+`.github/git-vibe.yml`. GitVibe passes those values directly to the Codex SDK
+for current workflows and does not prepare `~/.codex/auth.json`.
 
 Optional repository variables:
 

@@ -68,7 +68,7 @@ The hosted app accepts:
 GET /health
 POST /webhooks
 POST /actions/token
-POST /actions/codex-auth
+POST /actions/codex-auth  # legacy compatibility only
 ```
 
 Other routes return `404`.

@@ -129,27 +129,14 @@ Minimal Claude Code SDK bundle:
 ```json
 {
   "GITVIBE_AI_API_KEY": "your-provider-key",
-  "GITVIBE_AI_BASE_URL": "https://api.provider.example/v1"
+  "GITVIBE_AI_BASE_URL": "https://api.provider.example/v1",
+  "CODEX_BASE_URL": "https://codex-proxy.example/v1"
 }
 ```
 
-Optional Codex SDK auth:
-
-```json
-{
-  "CODEX_AUTH_JSON": "<escaped ~/.codex/auth.json>"
-}
-```
-
-For Codex auth JSON, store escaped file contents:
-
-```bash
-jq -Rs . < ~/.codex/auth.json
-```
-
-When a `codex-sdk` profile uses `auth_json.from_bundle`, GitVibe can write
-refreshed Codex auth back to `GITVIBE_AI_ENV_JSON` through the hosted GitHub App
-secrets-write path.
+Codex SDK profiles read `CODEX_BASE_URL` through `base_url.from_bundle` and the
+proxy API key through `api_key.from_bundle`. Current GitVibe workflows do not
+store or refresh Codex `auth.json`.
 
 Map bundle keys from `.github/git-vibe.yml` profiles. Profile examples live in
 [Configuration](Configuration#ai-profiles).

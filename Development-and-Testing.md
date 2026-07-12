@@ -98,7 +98,7 @@ Use the `AI smoke test` workflow after runner/provider setup.
 
 | Smoke path      | Input             | Purpose                                          |
 | --------------- | ----------------- | ------------------------------------------------ |
-| Codex SDK       | `run-codex`       | Verifies Codex SDK auth/config and schema output |
+| Codex SDK       | `run-codex`       | Verifies Codex SDK proxy auth/config and schema output |
 | Claude Code SDK | `run-claude-code` | Verifies Claude Code SDK env and schema output   |
 
 All smoke paths read `GITVIBE_AI_ENV_JSON`. Bundle details are in

@@ -54,18 +54,25 @@ stateDiagram-v2
 Reusable workflows install Node `22` and pnpm `10.33.3`, then build and run the
 source-backed composite action for each stage.
 
-Every reusable workflow starts with a no-AI `security-review` job before any
-planner, role-group member, finalizer, or stage LLM job starts. It builds the
-target context, normalizes content into scan units, scans overlapping chunks,
-and blocks high-risk prompt-injection content with `gvi:blocked`. The runner
-keeps the same gate before each LLM call, including role-group synthesis, and
-runs a post-output gate before privileged state advancement.
+Every reusable workflow starts with a `security-review` job before any planner,
+role-group member, finalizer, or stage LLM job starts. It builds the target
+context, normalizes content into scan units, and asks the configured AI safety
+classifier to review overlapping chunks for high-risk prompt-injection content.
+Blocks apply `gvi:blocked`. The review-matrix finalizer fails the PR review
+check when the final result is `blocked` or `changes-required`; other workflows
+keep blocked results as published GitVibe state without failing the workflow
+check. The runner keeps the same gate before each LLM call, including role-group
+members and synthesis, and runs a post-output gate before privileged state
+advancement.
 
 If a maintainer applies `git-vibe:accept-risk`, only the `security-review` job
-uses that label to accept pre-cutoff prompt-injection input for one rerun. It
-still scans all context created or edited after the label. Once that job passes,
-review-matrix finalization should not carry the old security block message into
-the synthesizer or repost the same accepted prompt-injection question.
+uses that label to accept matching pre-cutoff prompt-injection input. It still
+scans all context created or edited after the label. For PR reviews, later
+pushes can reuse the same accepted-risk metadata only while the PR title/body
+hash still matches, and the current PR file diff is scanned when the head SHA
+changes. Once that job passes, review-matrix finalization should not carry the
+old security block message into the synthesizer or repost the same accepted
+prompt-injection question.
 
 ## Bug Investigation
 

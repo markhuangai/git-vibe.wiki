@@ -52,8 +52,10 @@ ai:
   profiles:
     codex_sdk:
       adapter: codex-sdk
-      auth_json:
-        from_bundle: CODEX_AUTH_JSON
+      api_key:
+        from_bundle: GITVIBE_AI_API_KEY
+      base_url:
+        from_bundle: CODEX_BASE_URL
       model: gpt-5.3-codex
       reasoning:
         effort: high
@@ -147,7 +149,8 @@ Common fields:
 | `enabled`           | No                       | Profile-level value is used by AI smoke profile selection; stage runtime enablement lives on `ai.stages.<stage>.enabled` |
 | `adapter`           | Yes                      | Supported values are `codex-sdk` and `claude-code-sdk`                                                                   |
 | `model`             | Yes                      | Model name passed to the selected SDK adapter                                                                            |
-| `auth_json`         | For bundled Codex auth   | `codex-sdk` can read `auth_json.from_bundle` and write refreshed auth back                                               |
+| `api_key`           | For `codex-sdk`          | Required `from_bundle` source for the proxy API key                                                                      |
+| `base_url`          | For `codex-sdk`          | Required `from_bundle` source for the Codex-compatible proxy base URL                                                    |
 | `env`               | Adapter/profile specific | Environment values passed to the SDK, with `from_bundle` support                                                         |
 | `reasoning.effort`  | No                       | Passed to adapters that support reasoning effort                                                                         |
 | `reasoning.summary` | No                       | Used by `codex-sdk` as model reasoning summary                                                                           |
@@ -193,25 +196,24 @@ ai:
   profiles:
     codex_sdk:
       adapter: codex-sdk
-      auth_json:
-        from_bundle: CODEX_AUTH_JSON
+      api_key:
+        from_bundle: GITVIBE_AI_API_KEY
+      base_url:
+        from_bundle: CODEX_BASE_URL
       model: gpt-5.3-codex
       reasoning:
         effort: high
         summary: concise
 ```
 
-GitVibe uses the runner's installed `CODEX_HOME` for each `codex-sdk` run and
-calls the Codex SDK with schema output validation. The adapter combines GitVibe's rendered
-system and user prompts into the prompt passed to the Codex thread. The selected
-SDK adapter resolves its native executable after profile selection, so reusable
-stage actions do not prepare Codex or Claude Code executables before knowing
-which profile will run.
-
-When `auth_json.from_bundle` is used, GitVibe can write refreshed Codex auth
-back to `GITVIBE_AI_ENV_JSON`. That path requires the GitHub App `Secrets`
-permission listed in
-[GitHub App Permissions](Security-and-Permissions#github-app-permissions).
+GitVibe requires Codex SDK profiles to provide both `base_url.from_bundle` and
+`api_key.from_bundle`. The proxy base URL is passed to the SDK as `baseUrl`, the
+key is passed as `apiKey`, and GitVibe forces `model_provider = "openai"` while
+using an isolated temporary `CODEX_HOME` for each run. The adapter combines
+GitVibe's rendered system and user prompts into the prompt passed to the Codex
+thread. The selected SDK adapter resolves its native executable after profile
+selection, so reusable stage actions do not prepare Codex or Claude Code
+executables before knowing which profile will run.
 
 ### Legacy Adapter Migration
 
@@ -358,7 +360,7 @@ a string:
 {
   "GITVIBE_AI_API_KEY": "...",
   "GITVIBE_AI_BASE_URL": "https://api.provider.example/v1",
-  "CODEX_AUTH_JSON": "<escaped ~/.codex/auth.json>"
+  "CODEX_BASE_URL": "https://codex-proxy.example/v1"
 }
 ```
 

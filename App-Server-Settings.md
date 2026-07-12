@@ -29,9 +29,11 @@ The app accepts these public routes:
 | Health check                  | `GET /health`              |
 | GitHub App webhook            | `POST /webhooks`           |
 | Actions hosted token exchange | `POST /actions/token`      |
-| Codex auth bundle write-back  | `POST /actions/codex-auth` |
+| Legacy Codex auth writeback   | `POST /actions/codex-auth` |
 
-All other routes return `404`.
+`POST /actions/codex-auth` exists only so older pinned reusable workflows can
+finish while repositories migrate from Codex `auth.json` to proxy auth. Current
+GitVibe actions do not call it. All other routes return `404`.
 
 ## Runtime Environment
 
@@ -131,12 +133,10 @@ The App needs these repository permissions:
 | Pull requests | Read and write |
 | Secrets       | Read and write |
 | Variables     | Read-only      |
-| Workflows     | Read and write |
 
-`Secrets` write is used only for hosted Codex auth bundle write-back when a
-`codex-sdk` profile uses `auth_json.from_bundle`.
 `Variables` read is used for repository workflow dispatch settings such as
-`GITVIBE_BASE_BRANCH`.
+`GITVIBE_BASE_BRANCH`. `Secrets` write is required only for the legacy
+`/actions/codex-auth` compatibility endpoint used by older pinned workflows.
 
 ## Repository Installation
 

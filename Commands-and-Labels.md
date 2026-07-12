@@ -28,10 +28,10 @@ flowchart TD
 
 ## Public Commands
 
-| Command                 | Surface              | Workflow          | Notes                                                   |
-| ----------------------- | -------------------- | ----------------- | ------------------------------------------------------- |
-| `/git-vibe investigate` | Issue comment        | `investigate.yml` | Bug investigation only                                  |
-| `/git-vibe materialize` | Discussion comment   | `materialize.yml` | Requires the Discussion to already have `gvi:validated` |
+| Command                 | Surface            | Workflow          | Notes                                                   |
+| ----------------------- | ------------------ | ----------------- | ------------------------------------------------------- |
+| `/git-vibe investigate` | Issue comment      | `investigate.yml` | Bug investigation only                                  |
+| `/git-vibe materialize` | Discussion comment | `materialize.yml` | Requires the Discussion to already have `gvi:validated` |
 
 Accepted comment commands get a `rocket` reaction before dispatch. If the
 reaction fails, GitVibe posts a queued workflow comment instead.
@@ -45,14 +45,18 @@ reaction fails, GitVibe posts a queued workflow comment instead.
 | `git-vibe:approved`    | Issue                                                            | Trusted issue approval labels are accepted as a no-op because code-writing workflows are removed                    |
 | `git-vibe:approved`    | Validated Discussion                                             | Dispatches `materialize.yml` after `gvi:validated` exists                                                           |
 | `git-vibe:review`      | Pull request                                                     | Dispatches `review.yml`, removes stale ready/blocked state, and marks the PR `gvi:reviewing`                        |
-| `git-vibe:accept-risk` | Issue, Discussion, or pull request with a blocked GitVibe result | Accepts prompt-injection input risk for one run, then GitVibe removes the label                                     |
+| `git-vibe:accept-risk` | Issue, Discussion, or pull request with a blocked GitVibe result | Accepts prompt-injection input risk for matching context, then GitVibe removes the label                            |
 
 `git-vibe:accept-risk` is only for trusted maintainers handling a blocked
-prompt-injection safety result. GitVibe binds the acceptance to the current
-workflow run, accepted stage, artifact, and pull request head SHA when present.
-The next `security-review` treats context before the label as accepted risk,
-scans only context created or edited after the label, removes the label, and
-lets downstream jobs run only if the delta is safe.
+prompt-injection safety result. GitVibe binds the acceptance to the accepted
+stage, artifact, trusted accepted-risk metadata, and artifact title/body hash.
+GitVibe replaces the prior blocked result with a compact accepted-risk result,
+then the next `security-review` treats matching context before the label as
+accepted risk, scans context created or edited after the label, removes the
+label, and lets downstream jobs run only if the delta is safe. For pull request
+reviews, later pushes can reuse the same acceptance only while the PR title/body
+hash still matches; the current PR file diff is scanned again after the head
+SHA changes.
 
 ## Internal Runtime Labels
 

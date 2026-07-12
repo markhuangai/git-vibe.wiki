@@ -88,19 +88,19 @@ flowchart TD
 
 ## Common Symptoms
 
-| Symptom                             | Likely cause                                                                      | Check                                                                             |
-| ----------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `GITHUB_WEBHOOK_SECRET is required` | Runtime env missing                                                               | [Runtime Environment](App-Server-Settings#runtime-environment)                    |
-| `invalid GitHub signature`          | Webhook secret mismatch                                                           | GitHub webhook secret and app env                                                 |
-| Command returns 403                 | Actor is not `write`, `maintain`, or `admin`                                      | [Trusted Actor Model](Security-and-Permissions#trusted-actor-model)               |
-| Protected label removed             | Untrusted actor or invalid internal label                                         | [Protected Label Policy](Security-and-Permissions#protected-label-policy)         |
-| Approval label on issue has no effect | Code-writing workflows are removed; issue approval is a trusted no-op              | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                |
-| Workflow dispatch fails             | GitHub App lacks Actions or workflow access                                       | [GitHub App Permissions](Security-and-Permissions#github-app-permissions)         |
-| `/actions/token` returns 422        | GitHub App installation has not granted a requested permission, often Checks read | [GitHub App Permissions](Security-and-Permissions#github-app-permissions)         |
-| Feature issue conversion fails      | Discussions disabled, category missing, or token lacks Discussions access         | [Repository Features](Repository-Settings#repository-features)                    |
-| AI profile error                    | Missing stage profile or bundle key                                               | [Config Failure Modes](Configuration#config-failure-modes)                        |
-| SDK adapter setup fails             | Runner lacks Node, pnpm/Corepack, npm path, or network                            | [Hosted App Operator Checklist](Setup-Requirements#hosted-app-operator-checklist) |
-| Review label removed from an issue  | Standalone review automation only runs on pull requests                           | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                |
+| Symptom                               | Likely cause                                                                      | Check                                                                             |
+| ------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `GITHUB_WEBHOOK_SECRET is required`   | Runtime env missing                                                               | [Runtime Environment](App-Server-Settings#runtime-environment)                    |
+| `invalid GitHub signature`            | Webhook secret mismatch                                                           | GitHub webhook secret and app env                                                 |
+| Command returns 403                   | Actor is not `write`, `maintain`, or `admin`                                      | [Trusted Actor Model](Security-and-Permissions#trusted-actor-model)               |
+| Protected label removed               | Untrusted actor or invalid internal label                                         | [Protected Label Policy](Security-and-Permissions#protected-label-policy)         |
+| Approval label on issue has no effect | Code-writing workflows are removed; issue approval is a trusted no-op             | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                |
+| Workflow dispatch fails               | GitHub App lacks Actions or workflow access                                       | [GitHub App Permissions](Security-and-Permissions#github-app-permissions)         |
+| `/actions/token` returns 422          | GitHub App installation has not granted a requested permission, often Checks read | [GitHub App Permissions](Security-and-Permissions#github-app-permissions)         |
+| Feature issue conversion fails        | Discussions disabled, category missing, or token lacks Discussions access         | [Repository Features](Repository-Settings#repository-features)                    |
+| AI profile error                      | Missing stage profile or bundle key                                               | [Config Failure Modes](Configuration#config-failure-modes)                        |
+| SDK adapter setup fails               | Runner lacks Node, pnpm/Corepack, npm path, or network                            | [Hosted App Operator Checklist](Setup-Requirements#hosted-app-operator-checklist) |
+| Review label removed from an issue    | Standalone review automation only runs on pull requests                           | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                |
 
 ## Workflow Debugging
 
@@ -129,7 +129,7 @@ result said. Durable GitHub comments are rendered from the validated result.
 ```mermaid
 flowchart LR
   A[AI failure] --> B{Adapter}
-  B -->|codex-sdk| C[Check CODEX_AUTH_JSON and installed CODEX_HOME setup]
+  B -->|codex-sdk| C[Check CODEX_BASE_URL and GITVIBE_AI_API_KEY bundle values]
   B -->|claude-code-sdk| D[Check profile env mappings]
   C --> F[Run AI smoke workflow]
   D --> F

@@ -46,9 +46,8 @@ The registered App needs these repository permissions:
 | Discussions   | Read and write | Optional Discussion-backed feature workflows                |
 | Issues        | Read and write | Issues, comments, assignees, labels, and milestones         |
 | Pull requests | Read and write | Pull requests, comments, labels, and review workflows       |
-| Secrets       | Read and write | Updating `GITVIBE_AI_ENV_JSON` after Codex auth refresh     |
+| Secrets       | Read and write | Legacy Codex auth writeback for older pinned workflows      |
 | Variables     | Read-only      | Reading repository workflow dispatch settings               |
-| Workflows     | Read and write | Updating GitHub Actions workflow files                      |
 
 The app server does not hand out that full permission set to runners. It uses
 scoped token profiles:
@@ -60,7 +59,11 @@ scoped token profiles:
 | `runner-status-write`   | Comments, labels, and stage status writes  |
 | `runner-workflow-write` | Review matrix dispatch                     |
 | `server-checks-read`    | OIDC check-run verification                |
-| `server-secrets-write`  | Codex auth bundle write-back               |
+| `server-secrets-write`  | Legacy Codex auth writeback                |
+
+`server-secrets-write` is retained for compatibility with older pinned
+workflows that still call `/actions/codex-auth`. Current Codex SDK profiles use
+proxy `base_url` and `api_key` bundle fields instead.
 
 ## Token Placement
 
@@ -170,13 +173,14 @@ GitVibe result:
 
 1. The app finds the latest trusted blocked stage result for that artifact.
 2. It replaces that blocked result comment or pull request review with a compact
-   accepted-risk result that stores hidden run-bound metadata.
+   accepted-risk result that stores hidden accepted-risk metadata.
 3. The `security-review` job for that run treats context before the acceptance
    cutoff as accepted risk and scans context created or edited after the cutoff.
 4. If the post-cutoff delta is safe, GitVibe removes `git-vibe:accept-risk` and
    downstream jobs continue.
-5. For pull requests, the acceptance is also bound to the current head SHA. A
-   changed head requires a fresh acceptance.
+5. For pull request reviews, a later push can reuse the same acceptance only
+   while the PR title/body hash still matches. GitVibe still scans the current
+   PR file diff, new timeline items, and handoffs after the accepted cutoff.
 
 For blocked pull request reviews, GitVibe reruns `review.yml`, removes stale PR
 review state, and applies `gvi:reviewing` while the accepted-risk review is
