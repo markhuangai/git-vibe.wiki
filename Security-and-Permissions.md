@@ -130,6 +130,29 @@ routing described in
 [AI and Stage Contracts](AI-and-Stage-Contracts#prompt-injection-and-accepted-risk).
 Codex classifier runs use a read-only sandbox.
 
+## Pull Request Review Snapshot Boundary
+
+Automatic review uses `pull_request_target`, so GitVibe keeps trusted action
+code and repository configuration on the base checkout. The security job reads
+the event head SHA when available, verifies it against the current PR, selects
+the latest usable completed GitVibe checkpoint, and freezes the resulting file
+snapshot. The checkpoint and snapshot values are internal job outputs, not
+consumer-controlled action inputs.
+
+Matrix members receive a separate checkout of the contributor repository at the
+frozen target SHA. GitVibe verifies that checkout's `HEAD`, restricts review
+members to read-only repository inspection, disables model MCP servers for
+review members, and disables Codex web and network access. Configuration,
+profiles, role definitions, prompts, and deterministic GitHub write code still
+come from the trusted base and workflow revision.
+
+The security job's input-safety attestation is reusable only for byte-equivalent
+normalized context. A changed diff, comment, review thread, or other context unit
+produces a different digest and triggers another safety scan. Before reconciling
+threads, publishing a review, or advancing labels, GitVibe verifies that the PR
+still points to the frozen target. New reviews are also submitted with GitHub's
+`commit_id` field set to that target SHA.
+
 `safety.ignored_authors` adds GitHub logins whose comment and review timeline
 items are omitted from prompt-injection scans and model context. CodeRabbit
 (`coderabbitai` and `coderabbitai[bot]`) is ignored by default. Keep this list

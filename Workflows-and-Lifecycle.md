@@ -157,6 +157,43 @@ uses one finalizer to synthesize a single `review-matrix.v1` result. The
 finalizer receives configured role definitions and successful role outputs. It
 does not receive the standalone `security-review` result as review evidence.
 
+### Incremental PR Review Checkpoints
+
+PR review scope is automatic. There is no review-mode setting or action input.
+The first review with no usable GitVibe checkpoint reviews the full pull request.
+Each later review starts at the target SHA recorded in the newest completed,
+published GitVibe review and ends at the target SHA frozen for the new run.
+
+```mermaid
+flowchart LR
+  A[Published review at SHA A] --> B[Run for SHA B starts]
+  B -->|canceled before publishing| C[New commit SHA C]
+  C --> D[New run reviews A through C]
+  B -->|completed result was published| E[SHA B becomes checkpoint]
+  E --> F[New run reviews B through C]
+```
+
+Canceled, failed, blocked, and partial runs do not advance the checkpoint. A
+completed result may advance it whether the outcome is `review-passed` or
+`changes-required`, because the reviewed range and findings were durably posted.
+If the prior SHA is no longer an ancestor after a history rewrite, the base
+changed, or GitHub cannot return a complete comparison, GitVibe performs a full
+safe re-baseline. That run becomes the next checkpoint when it completes.
+
+The `security-review` job freezes the base, checkpoint, target, file snapshot,
+and input-safety digest before matrix members start. Members reconstruct that
+same range and inspect a separate checkout whose `HEAD` must equal the frozen
+target. A result is rejected before GitHub writes if the PR head has moved.
+
+Incremental review does not treat an omitted prior finding as fixed. Open
+GitVibe findings remain obligations until the output reuses their `finding_id`
+or lists the id in `resolved_finding_ids` with current-target evidence. GitVibe
+carries any other unresolved finding forward and leaves its thread open. A full
+review may retire an omitted prior finding because it covers the complete PR.
+GitVibe publishes the completed review marker before replying to or resolving
+prior threads, so cancellation cannot change thread state without first leaving
+a durable checkpoint.
+
 ## PR Review Feedback
 
 ```mermaid

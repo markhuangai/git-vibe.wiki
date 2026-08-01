@@ -22,6 +22,14 @@ Context includes the target artifact, timeline items, source comment metadata,
 handoffs from earlier stages, repository context, and prompt additions when
 configured.
 
+PR review context also contains a deterministic `reviewScope`: base SHA,
+optional completed checkpoint SHA, frozen target SHA, head repository, and file
+snapshot digest. With no checkpoint, changed-file context is the full PR diff.
+With a checkpoint, it is the checkpoint-to-target comparison. Human review
+context and open review threads remain available, while superseded GitVibe
+review bodies older than the checkpoint are omitted to avoid repeatedly sending
+the same automation output.
+
 ## Stage Reference
 
 | Stage           | Target              | Prompt dir      | Schema             | Default tools                                                                       | Next states                                                                                                                |
@@ -81,6 +89,14 @@ flowchart LR
 Stage configs may restrict tools to a subset of the allowed default tools. They
 cannot add tools outside the stage definition.
 
+`review.yml` matrix members use a separate checkout of the exact frozen PR head.
+Claude members receive an explicit `read`, `grep`, and `glob` tool set. Model MCP
+servers are disabled for review members; Codex members also run with a read-only
+sandbox, web search disabled, and network access disabled. The trusted base
+checkout continues to supply GitVibe configuration, profiles, roles, prompts,
+and action code. The finalizer receives member results and does not need
+repository tools.
+
 ## Prompt Injection And Accepted Risk
 
 GitVibe treats issue bodies, discussion replies, comments, pull request
@@ -105,6 +121,12 @@ context into local files and send `github_context.context_manifest` plus
 `github_context.context_files` references to the SDK agent. The agent uses read
 or grep tools against those files when exact evidence is material, instead of
 receiving large inline prompt payloads.
+
+For `review.yml`, the leading security job records a digest of the scanned input
+context. A member or finalizer reuses that attestation only when its reconstructed
+context has the same digest and frozen review snapshot. Changed timeline or file
+content causes the normal input gate to run again. This removes duplicate safety
+classifier calls without weakening the context boundary.
 
 High-risk input includes:
 
@@ -172,9 +194,11 @@ schemas/stages/
 be anchored to exact pull request diff lines. Each item must include `path`,
 `line`, and `body`; `start_line`, `side`, `severity`, and `finding_id` are
 optional. `finding_id` is a stable review finding key and must match
-`^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$` when supplied. GitVibe rejects duplicate
-resolved finding IDs in one review result because reconciliation uses that key to
-match current findings to prior GitVibe review threads.
+`^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$` when supplied. Incremental output may also
+include `resolved_finding_ids` for prior GitVibe findings proven fixed in the
+frozen target tree. GitVibe rejects duplicate, unknown, or simultaneously current
+and resolved IDs because reconciliation uses that key to match current findings
+to prior GitVibe review threads.
 
 When an existing GitVibe inline review comment has a hidden
 `git-vibe:review-finding id=...` marker and the same issue still applies, the
@@ -208,3 +232,5 @@ full context JSON, a manifest, and per-unit text files there. The prompt contain
 file paths, hashes, and metadata; the SDK agent reads the files it needs.
 Workflow timeouts and turn budgets are passed through workflow inputs and are
 summarized in [Workflow Reference](Workflows-and-Lifecycle#workflow-reference).
+Review checkpoint selection is not a workflow input and cannot be forced by a
+consumer; GitVibe derives it from completed review result markers.

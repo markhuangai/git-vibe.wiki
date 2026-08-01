@@ -101,6 +101,9 @@ flowchart TD
 | AI profile error                      | Missing stage profile or bundle key                                               | [Config Failure Modes](Configuration#config-failure-modes)                        |
 | SDK adapter setup fails               | Runner lacks Node, pnpm/Corepack, npm path, or network                            | [Hosted App Operator Checklist](Setup-Requirements#hosted-app-operator-checklist) |
 | Review label removed from an issue    | Standalone review automation only runs on pull requests                           | [Public Trigger Labels](Commands-and-Labels#public-trigger-labels)                |
+| Review repeats the full PR            | No valid completed checkpoint, base change, rewritten history, or oversized compare | Review result marker and `review_checkpoint` log field                         |
+| Review result rejected as superseded  | A newer commit arrived after the run froze its target                             | `review_target` log field and current PR head                                    |
+| Review snapshot mismatch              | A downstream job reconstructed different files or checkpoint state                | Security job outputs, changed PR timeline, and GitHub compare response            |
 
 ## Workflow Debugging
 
@@ -122,7 +125,10 @@ git-vibe-review-matrix-result.json
 ```
 
 Use these artifacts to compare what the model saw with what the schema-validated
-result said. Durable GitHub comments are rendered from the validated result.
+result said. Review context JSON includes `reviewScope.baseSha`, optional
+`reviewScope.checkpointSha`, `reviewScope.targetSha`, and `reviewScope.snapshotSha`.
+The runner also logs `review_checkpoint` and `review_target`. Durable GitHub
+comments are rendered from the validated result.
 
 ## AI Provider Debugging
 
@@ -143,5 +149,7 @@ The AI smoke workflow is documented in
 - Retry investigation after adding missing maintainer answers.
 - Retry validation after clarifying acceptance criteria.
 - Rerun PR review with `git-vibe:review` after fixes or new review context.
+- Do not restart from a canceled run's target SHA. GitVibe resumes from the
+  latest completed review result that was actually published.
 - Do not manually add `gvi:` labels to force state. Use public trigger labels
   and comments so GitVibe can preserve traceability.
