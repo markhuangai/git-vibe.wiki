@@ -58,12 +58,13 @@ Every reusable workflow starts with a `security-review` job before any planner,
 role-group member, finalizer, or stage LLM job starts. It builds the target
 context, normalizes content into scan units, and asks the configured AI safety
 classifier to review overlapping chunks for high-risk prompt-injection content.
-Blocks apply `gvi:blocked`. The review-matrix finalizer fails the PR review
-check when the final result is `blocked` or `changes-required`; other workflows
-keep blocked results as published GitVibe state without failing the workflow
-check. The runner keeps the same gate before each LLM call, including role-group
-members and synthesis, and runs a post-output gate before privileged state
-advancement.
+Blocks apply `gvi:blocked`. The review-matrix finalizer fails the PR review check
+when the final result is `blocked`. A completed `changes-required` review keeps a
+successful workflow check while retaining its findings and `gvi:blocked` state.
+Other workflows keep blocked results as published GitVibe state without failing
+the workflow check. The runner keeps the same gate before each LLM call,
+including role-group members and synthesis, and runs a post-output gate before
+privileged state advancement.
 
 If a maintainer applies `git-vibe:accept-risk`, only the `security-review` job
 uses that label to accept matching pre-cutoff prompt-injection input. It still
